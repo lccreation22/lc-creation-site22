@@ -5,10 +5,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/black-friday",
-      "destination": "/black-friday.html"
-    },
-    {
       "source": "/amenagements",
       "destination": "/amenagements.html"
     },
@@ -70,6 +66,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/black-friday",
+      "destination": "/piscines.html",
+      "permanent": true
+    },
+    {
+      "source": "/black-friday.html",
+      "destination": "/piscines.html",
+      "permanent": true
+    },
     {
       "source": "/piscine-urbaine-form.html",
       "destination": "/piscine-urbaine.html",
