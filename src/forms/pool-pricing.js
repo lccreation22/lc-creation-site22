@@ -7,7 +7,7 @@
   var LINER_SURCHARGE = 175;
   var SERENITE_ANNUAL = 399;
   var GRID = {
-    Compacte: { Essentiel: 15990, Confort: 23290, Luxe: 28290 },
+    Compacte: { Essentiel: 17900, Confort: 23290, Luxe: 28290 },
     Familiale: { Essentiel: 18990, Confort: 26990, Luxe: 31990 },
     Grande: { Essentiel: 21990, Confort: 30990, Luxe: 36990 }
   };

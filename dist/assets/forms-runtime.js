@@ -76,12 +76,16 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       var data = await response.json();
+      if (response.status === 409 && data.code === 'price_version') {
+        status(node,'Le tarif a changé. Rechargez la page pour revoir votre estimation avant de l’envoyer.','error');
+        button.disabled = false; node.focus(); return false;
+      }
       if (!response.ok || data.ok !== true || data.skipped || (options.requireId && !data.id)) throw new Error('Envoi non confirmé');
       completed.add(button);
       track('complete', data);
       var savedOnly = data.email_status === 'failed' && data.backup_status === 'queued';
       button.textContent = savedOnly ? 'Demande enregistrée' : 'Demande envoyée';
-      status(node, savedOnly ? 'Votre demande a bien été enregistrée. LC Création vous recontactera pour étudier votre projet.' : (options.successText || 'Votre demande a bien été envoyée. LC Création vous recontactera pour étudier votre projet.'), 'success');
+      status(node, savedOnly ? 'Votre demande a bien été enregistrée. LC Création vous recontactera pour étudier votre projet.' + (payload.priceVersion ? ' ' + payload.estimationText + '.' : '') : (options.successText || 'Votre demande a bien été envoyée. LC Création vous recontactera pour étudier votre projet.'), 'success');
       node.focus();
       if (options.saveEstimate) {
         try { w.sessionStorage.setItem('lc-estimation', JSON.stringify({ montant: payload.estimationText, date: Date.now() })); } catch (_) {}

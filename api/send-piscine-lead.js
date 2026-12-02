@@ -1,9 +1,12 @@
+import projectPricing from '../src/forms/quote-project.js';
 import { leadSubmissionId, queueLeadBackup } from '../lc-lead-backup.js';
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
+
+  if (process.env.VERCEL_ENV === "preview") return res.status(403).json({ok:false,error:"Prévisualisation sans envoi."});
 
   try {
     let body = req.body;
@@ -22,6 +25,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, skipped: "honeypot" });
     }
 
+    if (body.priceVersion || body.configuration && body.configuration.material) {
+      if (body.priceVersion !== projectPricing.version || !body.configuration) return res.status(409).json({ok:false, code:"price_version"});
+      const c = body.configuration;
+      if (!body.prenom?.trim() || !body.nom?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.emailClient || "") || !/^\d{4}$/.test(body.codePostal || "") || !c.unknown && !(Number(c.length) > 0 && Number(c.width) > 0)) {
+        return res.status(422).json({ok:false, error:"Coordonnées ou dimensions incomplètes."});
+      }
+      const authoritative = projectPricing.quote(c);
+      if (body.estimationText !== authoritative.label) return res.status(409).json({ok:false, code:"price_version"});
+      body.estimationText = authoritative.label; body.estimateAmount = authoritative.amount;
+    } else if (body.taille === "Compacte" && body.pack === "Essentiel" && /^15[\s\u202f\u00a0.,]?990\b/.test(String(body.estimationText || ""))) {
+      return res.status(409).json({ok:false, code:"price_version"});
+    }
     const apiKey = process.env.RESEND_API;
     const from = process.env.RESEND_FROM;
     const to = process.env.RESEND_TO;
@@ -60,7 +75,7 @@ export default async function handler(req, res) {
       plageSurface
     } = body;
 
-    const isBali = source === "page-bali" || pack === "Bali" || projet === "Piscine Bali";
+    const isBali = !body.priceVersion && (source === "page-bali" || pack === "Bali" || projet === "Piscine Bali");
 
     let subject = "";
     let text = "";
@@ -130,10 +145,10 @@ export default async function handler(req, res) {
         `Évacuation : ${evacChoice || "Non"} ${evacM3 ? `(${evacM3} m³)` : ""}`,
         `Plage/terrasse : ${plageMateriau || "Aucune"} ${plageSurface ? `(${plageSurface} m²)` : ""}`,
         "",
-        `Estimation indicative affichée au client : ${estimationText || "—"} TVAC`,
+        `Estimation indicative affichée au client : ${estimationText || "—"}${estimationText && !/TVAC|étude/i.test(estimationText) ? " TVAC" : ""}`,
         "",
         "Message du client :",
-        message || "(aucun message complémentaire)"
+        [body.configurationDetails, message].filter(Boolean).join("\n\n") || "(aucun message complémentaire)"
       ].join("\n");
     }
 
@@ -152,6 +167,7 @@ export default async function handler(req, res) {
         method: "POST",
         signal: AbortSignal.timeout(10000),
         headers: {
+          "Idempotency-Key": submissionId,
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json"
         },

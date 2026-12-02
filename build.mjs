@@ -1,3 +1,4 @@
+import renderForm from './src/pool-form.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -6,39 +7,24 @@ import createHome from './src/home.mjs';
 import createPages from './src/pages.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const production = process.argv.includes('--production');
+const production = process.argv.includes('--production') && process.env.VERCEL_ENV !== 'preview';
 const read = file => fs.readFile(path.join(root, file), 'utf8');
 const A = JSON.parse(await read('dist/assets/manifest.json'));
 const pages = {'index.html': createHome(A), ...createPages(A)};
-const commonScripts = ['assets/lc-tracking-production.js'];
+const commonScripts = ['assets/lc-tracking-production.js?v=20261202'];
 const forms = 'src/forms/';
-const commonFormScripts = [...commonScripts, 'assets/forms-runtime.js'];
+const commonFormScripts = [...commonScripts, 'assets/forms-runtime.js?v=20261202'];
 
-function unwrapMain(html) {
-  const match = html.trim().match(/^<main\b([^>]*)>([\s\S]*)<\/main>\s*$/i);
-  if (!match) throw new Error('Expected exactly one outer main element in form fragment');
-  return {body: match[2], mainClass: match[1].match(/class="([^"]+)"/)?.[1] || ''};
-}
-pages['configurateur-projet.html'] = {
-  title: 'Configurer ma piscine et mon aménagement extérieur',
-  description: 'Configurez votre LC 6.3 à 25 900 € TVAC, volet PVC manuel et pompe à chaleur inclus, ou votre piscine béton. Terrasse et jardin sur étude.',
-  ...unwrapMain(await read(forms + 'configurateur-projet.fragment.html')),
-  css: ['assets/forms.css', 'assets/lc-tracking.css'],
-  scripts: [...commonFormScripts, 'assets/configurateur-projet.js']
-};
 pages['configurateur-piscine.html'] = {
-  title: 'Configurer les formats bois et packs piscine',
-  description: 'Composez votre piscine bois, son pack, ses options et ses aménagements. Estimation indicative et récapitulatif complet.',
-  ...unwrapMain(await read(forms + 'configurateur-piscine.fragment.html')),
-  css: ['assets/forms.css', 'assets/lc-tracking.css'],
-  scripts: [...commonFormScripts, 'assets/pool-pricing.js', 'assets/configurateur-piscine.js']
+  title: 'Configurer ma piscine sur mesure · dès 17 900 € TVAC',
+  description: 'Piscine à partir de 17 900 € TVAC. Choisissez vos dimensions, votre terrain et vos équipements, ou personnalisez la LC 6.3 à 25 900 € TVAC.',
+  body: renderForm(A), css: ['assets/project-form.css?v=20261202'],
+  scripts: [...commonFormScripts, 'assets/pool-pricing.js?v=20261202', 'assets/quote-project.js?v=20261202', 'assets/project-form.js?v=20261202']
 };
-// The surrounding page already owns the destination id="formulaire".
-const baliForm = (await read(forms + 'bali-form.fragment.html')).replace('id="formulaire"', 'id="bali-form-section"');
-pages['piscine-bali.html'].body = pages['piscine-bali.html'].body.replace('<!--BALI_FORM-->', baliForm);
-pages['piscine-bali.html'].css = ['assets/forms.css', 'assets/lc-tracking.css'];
-pages['piscine-bali.html'].scripts = [...commonFormScripts, 'assets/bali-form.js'];
-
+for (const alias of ['configurer.html','configurateur-projet.html']) {
+  pages[alias] = {title:'Configurer ma piscine', description:'Votre configurateur piscine LC Création.', noindex:true,
+    body:'<section class="section container"><h1>Configurer ma piscine</h1><a href="configurateur-piscine.html">Ouvrir le configurateur</a></section>', scripts:['assets/pool-redirect.js']};
+}
 const privacySource = await read('src/privacy.fragment.html');
 pages['politique-confidentialite.html'] = {
   title: 'Politique de confidentialité',
@@ -58,7 +44,7 @@ pages['piscine-urbaine.html'] = {
   title: 'Une piscine adaptée à votre espace',
   description: 'Étudiez une piscine et des aménagements adaptés à votre jardin avec LC Création.',
   noindex: true,
-  body: '<section class="section section-cream"><div class="container legal-content"><p class="eyebrow">Votre espace extérieur</p><h1>Chaque jardin a son projet.</h1><p class="intro">Le choix du bassin commence par la place disponible, les accès et la façon dont vous souhaitez vivre votre jardin.</p><p>Découvrez les formats de piscines bois, l’offre LC 6.3 et les possibilités en béton sur mesure.</p><div class="lc-actions"><a class="btn btn-primary" href="configurer.html">Choisir mon projet ↗</a><a class="btn btn-outline" href="contact.html">Parlons de mon terrain</a></div></div></section>'
+  body: '<section class="section section-cream"><div class="container legal-content"><p class="eyebrow">Votre espace extérieur</p><h1>Chaque jardin a son projet.</h1><p class="intro">Le choix du bassin commence par la place disponible, les accès et la façon dont vous souhaitez vivre votre jardin.</p><p>Découvrez les formats de piscines bois, l’offre LC 6.3 et les possibilités en béton sur mesure.</p><div class="lc-actions"><a class="btn btn-primary" href="configurateur-piscine.html">CONFIGURER MA PISCINE ↗</a><a class="btn btn-outline" href="contact.html">Parlons de mon terrain</a></div></div></section>'
 };
 
 await fs.mkdir(path.join(root, 'dist/assets'), {recursive:true});

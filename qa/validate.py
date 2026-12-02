@@ -30,7 +30,7 @@ for name,p in pages.items():
         path = unquote(u.path).lstrip('./') or name
         if not (root/path).exists(): errors.append(f'{name}: missing {target}')
         elif u.fragment and path in pages and u.fragment not in pages[path].ids:
-            if path == 'configurateur-projet.html' and u.fragment in ('lc-6-3','beton'): continue
+            if path == 'configurateur-piscine.html' and u.fragment in ('lc-6-3','beton','bali','compacte','4x2','8x4'): continue
             errors.append(f'{name}: missing anchor {target}')
 print(json.dumps({'pages':len(pages),'errors':errors},ensure_ascii=False,indent=2))
 raise SystemExit(bool(errors))

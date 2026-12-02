@@ -13,22 +13,22 @@ let checks = 0;
 function check(description, fn) { fn(); checks++; process.stdout.write('OK ' + description + '\n'); }
 const base = { taille: 'Compacte', pack: 'Essentiel', pose: 'Hors-sol', liner: 'Blue', chauffage: 'Pas de chauffage', traitement: 'Traitement manuel', entretien: 'Sans robot', loisirs: [], evacuation: 'Non', evacuationM3: 0, terrasseMateriau: 'Aucune', terrasseM2: 0, serenite: false };
 const calc = changes => pricing.calculate({ ...base, ...changes });
-check('9 prix historiques de base conservés', () => {
-  [['Compacte',15990,23290,28290],['Familiale',18990,26990,31990],['Grande',21990,30990,36990]].forEach(([taille,...values]) => ['Essentiel','Confort','Luxe'].forEach((pack,i) => assert.equal(calc({taille,pack}).total,values[i])));
+check('Grille validée des neuf prix de base', () => {
+  [['Compacte',17900,23290,28290],['Familiale',18990,26990,31990],['Grande',21990,30990,36990]].forEach(([taille,...values]) => ['Essentiel','Confort','Luxe'].forEach((pack,i) => assert.equal(calc({taille,pack}).total,values[i])));
 });
 check('liners Sand et Grey ajoutent exactement 175 € avant arrondi', () => {
   for (const liner of ['Sand','Grey']) assert.equal(calc({liner}).total - calc({}).total,175);
   assert.equal(pricing.LINER_SURCHARGE,175);
-  assert.equal(calc({liner:'Sand'}).rounded,16165); // Arrondi à l’euro : le total affiché reflète aussi le supplément exact de 175 €.
+  assert.equal(calc({liner:'Sand'}).rounded,18075); // Arrondi à l’euro : le total affiché reflète aussi le supplément exact de 175 €.
 });
-check('électrolyseur réellement sélectionnable ajoute 1 800 €', () => assert.equal(calc({traitement:'Électrolyseur sel'}).total,17790));
+check('électrolyseur réellement sélectionnable ajoute 1 800 €', () => assert.equal(calc({traitement:'Électrolyseur sel'}).total,19700));
 check('options incluses Luxe sans double facturation', () => {
   assert.equal(calc({pack:'Luxe',chauffage:'Pompe à chaleur',entretien:'Avec robot nettoyeur',traitement:'Pompe doseuse',loisirs:['Spot LED couleur (RGB)'],serenite:true}).total,28290);
   assert.equal(calc({pack:'Luxe',serenite:true}).annual,0);
   assert.equal(calc({pack:'Luxe'}).sereniteIncluded,true);
 });
 check('Sérénité 399 €/an reste séparé du montant du chantier', () => {
-  assert.equal(calc({serenite:true}).total,15990); assert.equal(calc({serenite:true}).annual,399);
+  assert.equal(calc({serenite:true}).total,17900); assert.equal(calc({serenite:true}).annual,399);
 });
 check('pose, évacuation et terrasse entrent dans le calcul', () => {
   const result=calc({taille:'Familiale',pose:'Enterrée',evacuation:'Oui',evacuationM3:38,terrasseMateriau:'Composite',terrasseM2:30});
@@ -37,8 +37,8 @@ check('pose, évacuation et terrasse entrent dans le calcul', () => {
   assert.equal(pricing.defaultTerrace('Compacte'),20.4);
 });
 check('Halo reste un chiffrage séparé ; valeurs négatives non facturées', () => {
-  assert.equal(calc({loisirs:['Bandeau LED sous margelles (Halo)']}).total,15990);
-  assert.equal(calc({terrasseMateriau:'Bois',terrasseM2:-1,evacuation:'Oui',evacuationM3:-2}).total,15990);
+  assert.equal(calc({loisirs:['Bandeau LED sous margelles (Halo)']}).total,17900);
+  assert.equal(calc({terrasseMateriau:'Bois',terrasseM2:-1,evacuation:'Oui',evacuationM3:-2}).total,17900);
 });
 check('aucune double bascule des cases, aucun fbq direct dans les formulaires', () => {
   for(const file of ['configurateur-piscine.js','configurateur-projet.js','bali-form.js']) {
