@@ -24,3 +24,31 @@
 .lc-path-card[data-preserve-serenite] .lc-path-action{border-top:0;padding:15px 18px}
 .lc-path-card[data-preserve-serenite]:hover{border-color:#c9a45c}
 .lc-path-card[data-preserve-serenite]:focus-visible{outline-color:#8b651e}
+
+/* Primary action for the common pool configurator. */
+body[data-page] :is(.btn, .other-formats a, .footer-top a):is([href^="configurateur-piscine.html"], [href="#pool-form"]) {
+  background: #ffcb36;
+  color: #151b18;
+  border: 1px solid #554319;
+  font-weight: 700;
+}
+body[data-page] :is(.other-formats, .footer-top) a:is([href^="configurateur-piscine.html"], [href="#pool-form"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .65em .9em;
+  border-radius: 9px;
+  text-decoration: none;
+}
+body[data-page] :is(.btn, .other-formats a, .footer-top a):is([href^="configurateur-piscine.html"], [href="#pool-form"]):hover {
+  background: #ffdb70;
+}
+body[data-page] :is(.btn, .other-formats a, .footer-top a):is([href^="configurateur-piscine.html"], [href="#pool-form"]):focus-visible {
+  outline: 2px solid #151b18;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #ffdb70;
+}
