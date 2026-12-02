@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       const authoritative = projectPricing.quote(c);
       if (body.estimationText !== authoritative.label) return res.status(409).json({ok:false, code:"price_version"});
       body.estimationText = authoritative.label; body.estimateAmount = authoritative.amount;
-    } else if (body.taille === "Compacte" && body.pack === "Essentiel" && /^15[\s\u202f\u00a0.,]?990\b/.test(String(body.estimationText || ""))) {
+    } else if (body.taille === "Compacte" && body.pack === "Essentiel") {
       return res.status(409).json({ok:false, code:"price_version"});
     }
     const apiKey = process.env.RESEND_API;
