@@ -22,7 +22,8 @@ export function renderPage({file, title, description, body, mainClass = '', css 
   const poolEntry = file === 'configurateur-piscine.html' ? '#pool-form' : 'configurateur-piscine.html' + intent;
   const landscapeEntry = { 'amenagements.html': 'contact.html#amenagement', 'contact.html': '#amenagement' }[file];
   const entry = landscapeEntry || poolEntry;
-  const entryLabel = landscapeEntry ? 'Parler de mon aménagement' : 'CONFIGURER MA PISCINE';
+  const entryLabel = landscapeEntry ? 'Parler de mon aménagement'
+    : file === 'piscine-bois-25900.html' ? 'Demander l’offre LC 6.3' : 'CONFIGURER MA PISCINE';
   const canonical = base + (file === 'index.html' ? '' : file);
   const pageTitle = title.replace(/\s*\|\s*LC Création\s*$/,'') + ' | LC Création';
   const schema = { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: 'LC Création SRL', url: 'https://www.lc-creation.be/', telephone: '+32474693800', email: 'lecocqcedric@outlook.be', areaServed: [{ '@type': 'City', name: 'Grez-Doiceau' }, { '@type': 'AdministrativeArea', name: 'Brabant wallon' }], description: 'Piscines bois et béton, terrasses, terrassement et aménagements extérieurs.' };

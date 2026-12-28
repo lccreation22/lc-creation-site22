@@ -68,6 +68,18 @@
   ],
   "redirects": [
     {
+      "source": "/contact",
+      "has": [{ "type": "query", "key": "projet", "value": "offre-6x3" }],
+      "destination": "/configurateur-piscine?projet=offre-6x3",
+      "permanent": false
+    },
+    {
+      "source": "/contact.html",
+      "has": [{ "type": "query", "key": "projet", "value": "offre-6x3" }],
+      "destination": "/configurateur-piscine?projet=offre-6x3",
+      "permanent": false
+    },
+    {
       "source": "/black-friday",
       "destination": "/piscines.html",
       "permanent": true

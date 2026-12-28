@@ -10,3 +10,23 @@
 #pool-status:not(:empty){padding:15px;margin-top:15px;background:#e8f0e2;border-radius:8px}#pool-status.is-error{background:#ffede9}.pool-builder :focus-visible{outline:3px solid #3772ad;outline-offset:3px}
 @media(max-width:780px){.pool-builder{padding:23px 4vw 94px}.pool-heading{margin-bottom:16px}.pool-layout{grid-template-columns:1fr}.pool-side{position:static;order:-1}.pool-side img,.pool-side small{display:none}.pool-side>div{padding:12px 16px}.pool-side strong{font-size:1.22rem;margin:0 0 4px}.pool-side .eyebrow{display:none}.pool-side p{font-size:.88rem;line-height:1.38;margin:0}.pool-progress{gap:4px}.pool-progress button{font-size:.82rem;padding:6px 8px}.pool-dimensions{grid-template-columns:1fr 1fr}.pool-dimensions label:last-child{grid-column:1/-1}.pool-fields{grid-template-columns:1fr}.pool-controls{margin-bottom:3px}.pool-builder h2{scroll-margin-top:100px}}
 .pool-builder p,.pool-side p,.pool-step p,.pool-builder .pool-hint{color:#394b43}.pool-heading .eyebrow,.pool-side .eyebrow{color:#426137}.pool-builder .btn-outline{color:#263b32;border-color:#839287}.pool-builder .pool-hint a{color:#315d3c;text-decoration:underline}.pool-builder input:is([type=checkbox],[type=radio]){appearance:auto;-webkit-appearance:auto}
+.pool-routes{display:grid;gap:12px}
+.pool-route{position:relative;text-align:left;background:#fff;color:#152619;border:1px solid #aebdac;border-radius:12px;padding:18px 44px 18px 18px;font:inherit;line-height:1.35;cursor:pointer}
+.pool-route strong,.pool-route span{display:block}
+.pool-route strong{font-size:1.18rem}
+.pool-route span{margin-top:4px;color:#405246}
+.pool-route::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.pool-route:is(:hover,:focus-visible){border-color:#375f43;background:#f2f6ef}
+.pool-route-offer{background:#fff8df;border-color:#c8a644}
+.pool-route-offer:is(:hover,:focus-visible){background:#fff1b9;border-color:#9c7825}
+#pool-fixed-recap{margin:0 0 18px;padding:12px 14px;background:#fff8df;border-radius:9px;line-height:1.4}
+#pool-fixed-recap p{margin:0 0 4px;color:#2c372e}
+#pool-fixed-recap summary{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#pool-fixed-recap details[open] p{margin:8px 0}
+.pool-builder .pool-step h2{scroll-margin-block-start:calc(var(--header-height,76px) + 60px)}
+@media(max-width:780px){
+  #pool-form:is([data-route=""],[data-route="lc63"]) + .pool-side{display:none}
+  .pool-route{padding:14px 36px 14px 14px}
+  .pool-route::after{right:16px}
+  .pool-route span{font-size:.92rem}
+}

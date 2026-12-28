@@ -8,53 +8,73 @@
   const steps = [...form.querySelectorAll('[data-step]')];
   const submit = el('pool-next'), back = el('pool-back'), status = el('pool-status');
   const mobile = document.querySelector('.mobile-action-bar .btn');
-  const labels = {custom:'Sur mesure', lc63:'LC 6.3', bali:'Inspiration Bali', Essentiel:'Essentiel', Confort:'Confort', Luxe:'Luxe'};
+  const routeTitles = { wood: 'Votre piscine bois sur mesure.', concrete: 'Votre piscine béton sur mesure.', lc63: 'Votre offre LC 6.3.' };
+  const labels = {custom:'Sur mesure', bali:'Inspiration Bali', Essentiel:'Essentiel', Confort:'Confort', Luxe:'Luxe'};
   const liner = {Blue:'Bleu',Grey:'Gris',Sand:'Sable'};
-  let step = 1, completedSteps = 0, sending = false, delivered = false;
+  const progress = form.querySelector('.pool-progress');
+  const controls = form.querySelector('.pool-controls');
+  const customSteps = [1,2,3,4,5], offerSteps = [1,5];
+  let route = '', step = 1, furthest = 0, sending = false, delivered = false;
+  let activeMaterial = '';
+  const materialSettings = {};
+  const materialFields = ['pack','pose','cover','heating','treatment','liner','robot'];
+  function activateMaterial(next) {
+    if (next === 'lc63' || next === activeMaterial) return;
+    if (activeMaterial) {
+      materialSettings[activeMaterial] = Object.fromEntries(materialFields.map(name => {
+        const input = field(name);
+        return [name, input.type === 'checkbox' ? input.checked : input.value];
+      }));
+      const saved = materialSettings[next];
+      for (const name of materialFields) {
+        const input = field(name);
+        if (input.type === 'checkbox') input.checked = saved ? saved[name] : input.defaultChecked;
+        else input.value = saved ? saved[name] : input.options[0].value;
+      }
+    }
+    activeMaterial = next;
+  }
+  function itinerary() { return route === 'lc63' ? offerSteps : customSteps; }
   function values() {
     const v = Object.fromEntries(new FormData(form));
+    if (route === 'lc63') return {...Q.lc63, first:v.first, last:v.last, email:v.email, phone:v.phone, postal:v.postal, note:v.note, website:v.website};
     for (const key of ['unknown','robot','haul','serenite','landscape']) v[key] = field(key).checked;
     v.length = v.unknown ? '' : field('length').value; v.width = v.unknown ? '' : field('width').value;
-    v.depth = field('depth').value; v.material = field('material').value;
+    v.depth = v.unknown ? '' : field('depth').value;
+    v.material = route === 'concrete' ? 'Béton' : 'Bois';
+    v.pack = route === 'wood' ? field('pack').value : 'custom';
     return v;
   }
   function preset(pack) {
     field('pack').value = pack;
     if (pack === 'custom') return;
-    field('material').value = 'Bois'; field('unknown').checked = false;
-    field('length').value = pack === 'lc63' || pack === 'bali' ? 6 : 5;
-    field('width').value = pack === 'lc63' || pack === 'bali' ? 3 : 3.2;
-    field('depth').value = '';
-    field('pose').value = pack === 'lc63' ? 'Standard de l’offre' : pack === 'bali' ? 'À définir' : 'Hors-sol';
     field('cover').value = Q.covers[pack] || 'À discuter';
     field('heating').value = pack === 'Essentiel' ? 'Sans chauffage' : 'Pompe à chaleur';
     field('treatment').value = pack === 'Luxe' ? 'Pompe doseuse' : 'Traitement manuel';
-    field('robot').checked = pack === 'Luxe'; field('liner').value = pack === 'bali' ? '' : 'Blue';
+    field('robot').checked = pack === 'Luxe';
+    field('liner').value = pack === 'bali' ? '' : 'Blue';
+  }
+  function compact() {
+    size(5,3.2);
+    if (route !== 'wood') return;
+    if (field('pose').value === 'À définir') field('pose').value = 'Hors-sol';
+    preset('Essentiel');
   }
   function size(length,width) {
     field('unknown').checked = false; field('length').value = length; field('width').value = width;
     field('length').setCustomValidity(''); field('width').setCustomValidity('');
   }
-  const query = new URLSearchParams(location.search);
-  const intent = location.hash.slice(1) || (query.get('projet') === 'offre-6x3' ? 'lc-6-3' : '');
-  if (intent === 'lc-6-3') preset('lc63');
-  if (intent === 'beton' || intent === 'piscine-beton') field('material').value = 'Béton';
-  if (intent === 'bali') preset('bali');
-  if (intent === 'compacte') preset('Essentiel');
-  if (intent === '4x2' || intent === '8x4') size(...intent.split('x'));
-  if (query.get('serenite') === '1') field('serenite').checked = true;
-  if (query.get('scope') === 'complete') field('landscape').checked = true;
-  if (['complete','terrace'].includes(query.get('scope'))) field('terrace').value = 'À étudier';
   function packLabel(c,q) {
     if (q.amount === null && c.pack !== 'custom' && c.pack !== 'bali') return 'Sur mesure';
     if (c.pack === 'bali' && (c.material !== 'Bois' || Number(c.length) !== 6 || Number(c.width) !== 3)) return 'Sur mesure';
     return labels[c.pack];
   }
   function rows(c, q) {
+    if (c.pack === 'lc63') return [['Piscine bois', 'LC 6.3 · 6 × 3 m'], ['Offre en conditions standards', q.label], ['Inclus', Q.lc63Inclusions]];
     const dims = c.unknown || !c.length ? 'À définir ensemble' : c.length + ' × ' + c.width + ' m' + (c.depth ? ' · profondeur ' + c.depth + ' m' : '');
     const lines = [
       ['Piscine', c.material + ' · ' + packLabel(c,q) + ' · ' + dims],
-      ['Terrain', [c.postal,c.pose,c.terrain,'Accès : '+c.access].filter(Boolean).join(' · ')],
+      ['Terrain', [c.pose,c.terrain,'Accès : '+c.access].filter(Boolean).join(' · ')],
       ['Équipements', [c.cover,c.heating,c.treatment,liner[c.liner] ? 'Liner '+liner[c.liner] : 'Liner à définir',c.robot ? 'Avec robot' : ''].filter(Boolean).join(' · ')],
       ['Abords', [c.terrace === 'Aucune' ? 'Sans terrasse' : 'Terrasse : '+c.terrace,c.landscape ? 'Aménagements souhaités' : '',c.haul ? 'Évacuation demandée' : ''].filter(Boolean).join(' · ')],
       ['Budget et calendrier', c.budget + ' · ' + c.timing]
@@ -71,59 +91,121 @@
   }
   function render() {
     const c = values(), q = Q.quote(c);
-    for (const n of ['length','width']) {
-      field(n).disabled = c.unknown; field(n).required = !c.unknown;
-      if (c.unknown) field(n).setCustomValidity('');
+    for (const name of ['length','width','depth']) {
+      const input = field(name);
+      input.disabled = c.unknown || route === 'lc63';
+      input.required = !input.disabled && name !== 'depth';
+      if (input.disabled) input.setCustomValidity('');
     }
-    const base = !c.unknown && !c.length && !c.width && c.pack === 'custom' && c.material !== 'Béton';
+    const base = !route || (route === 'wood' && !c.length && !c.width && !c.unknown);
     el('pool-side-kicker').textContent = base ? 'Votre point de départ' : 'Votre projet';
     el('pool-side-price').textContent = base ? 'Piscine à partir de 17 900 € TVAC*' : q.label;
-    const desc = c.pack === 'lc63' && q.amount !== null ? 'LC 6.3 · 6 × 3 m. Terrassement standard, dalle, pose, mise en service, PAC et volet manuel PVC inclus.' :
-      c.pack === 'Essentiel' && q.amount !== null || base ? '*Référence à 17 900 € TVAC : Compacte bois 5 × 3,2 m hors-sol, pack Essentiel, liner bleu. PAC, robot et abords exclus de la base.' :
+    const desc = route === 'lc63' ? 'Offre LC 6.3 · Piscine bois 6 × 3 m, en conditions standards de chantier.' :
+      base || (c.pack === 'Essentiel' && q.amount !== null) ? '*Référence à 17 900 € TVAC : Compacte bois 5 × 3,2 m hors-sol, pack Essentiel, liner bleu. PAC, robot et abords exclus de la base.' :
       q.amount !== null ? 'Estimation selon le format, la pose et les options sélectionnées.' : 'Nous étudierons vos dimensions, les équipements et l’accès à votre terrain.';
     el('pool-side-detail').textContent = desc + (q.extra.length ? ' À chiffrer : ' + q.extra.join(', ') + '.' : '');
-    el('pool-inclusions').textContent = c.pack === 'lc63' ? 'L’offre LC 6.3 comprend la pompe à chaleur et le volet PVC manuel. Une modification de ces inclusions entraîne une étude personnalisée.' :
-      Q.covers[c.pack] ? 'Couverture du pack : ' + Q.covers[c.pack] + '.' : 'Indiquez les équipements que vous souhaitez faire étudier.';
-    if (step === 4) { const recap = el('pool-recap'); recap.replaceChildren(); api.recap(recap,rows(c,q)); }
-    const label = step === 4 ? 'ENVOYER MON PROJET' : 'Continuer';
-    if (!sending && !delivered) {submit.textContent = label; if (mobile) mobile.textContent = label;}
+    el('pool-inclusions').textContent = Q.covers[c.pack] ? 'Couverture du pack : ' + Q.covers[c.pack] + '.' : 'Indiquez les équipements que vous souhaitez faire étudier.';
+    const wood = route === 'wood';
+    el('pool-wood-packs').hidden = !wood;
+    field('pack').disabled = !wood;
+    form.querySelector('[data-reference]').textContent = wood ? 'Compacte 5 × 3,2 m' : '5 × 3,2 m';
+    if (step === 5) {
+      const recap = el('pool-recap');
+      recap.hidden = route === 'lc63';
+      el('pool-fixed-recap').hidden = !recap.hidden;
+      if (recap.hidden) {
+        el('pool-fixed-price').textContent = q.label;
+        el('pool-fixed-inclusions').textContent = Q.lc63Inclusions + ' Prix en conditions standards de chantier.';
+      } else {
+        recap.replaceChildren(); api.recap(recap,rows(c,q));
+      }
+    }
+    if (!sending && !delivered) {
+      submit.textContent = step === 5 ? (route === 'lc63' ? 'Demander l’offre LC 6.3' : 'Envoyer mon projet') : 'Continuer';
+      if (mobile) mobile.textContent = step === 1 ? 'Choisir ma piscine' : submit.textContent;
+    }
   }
   function show(n, focus=true) {
     step=n;
-    steps.forEach((s,i)=>s.hidden = i+1 !== step);
-    for (const b of form.querySelectorAll('[data-goto]')) {
-      const current = Number(b.dataset.goto) === n;
-      if (current) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
-      b.disabled = Number(b.dataset.goto) > completedSteps + 1;
+    const path = itinerary(), position = path.indexOf(n);
+    furthest = Math.max(furthest, position);
+    form.dataset.route = route;
+    el('pool-title').textContent = routeTitles[route] || 'Votre projet piscine.';
+    steps.forEach(s => {s.hidden = Number(s.dataset.step) !== n;});
+    progress.hidden = n === 1;
+    controls.hidden = n === 1;
+    for (const b of progress.querySelectorAll('[data-goto]')) {
+      const target = Number(b.dataset.goto), index = path.indexOf(target);
+      b.parentElement.hidden = index < 0;
+      if (target === n) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+      b.disabled = index < 0 || index > furthest;
     }
-    back.hidden = n === 1; render();
-    if (n > 1) api.track('step',n);
+    if (!delivered) {status.replaceChildren(); status.className='';}
+    render();
+    if (position > 0) api.track('step',position + 1);
     if (focus) el('pool-step-'+n).focus();
   }
+  function choose(next,focus=true) {
+    if (!Object.hasOwn(routeTitles,next)) return;
+    activateMaterial(next);
+    route = next;
+    furthest = 0;
+    show(itinerary()[1],focus);
+  }
+  function navigate(n) {
+    if (n === 1) {
+      route = ''; furthest = 0;
+      const url = new URL(location.href);
+      url.hash = '';
+      if (url.searchParams.get('projet') === 'offre-6x3') url.searchParams.delete('projet');
+      history.replaceState(history.state,'',url);
+    }
+    show(n);
+  }
   function valid(n) {
-    for (const input of steps[n-1].querySelectorAll('input,select,textarea')) {
-      if (!input.disabled && input.required && !String(input.value).trim()) input.setCustomValidity('Merci de compléter ce champ.');
-      if (!input.disabled && !input.reportValidity()) return false;
+    const inputs = [...steps[n-1].querySelectorAll('input,select,textarea')].filter(input => !input.disabled);
+    for (const input of inputs) {
+      if (input.required && !String(input.value).trim()) input.setCustomValidity('Merci de compléter ce champ.');
+      if (!input.checkValidity()) {input.focus(); input.reportValidity(); return false;}
     }
     return true;
   }
-  form.addEventListener('input',e=>{ if (e.target.setCustomValidity) e.target.setCustomValidity('');render(); });
+  function advance(n) {
+    const path = itinerary();
+    const from = path.indexOf(step), to = path.indexOf(n);
+    for (let i=from; i<to; i++) {
+      if (i !== from) show(path[i]);
+      if (!valid(path[i])) return;
+    }
+    navigate(n);
+  }
+  form.addEventListener('input',e=>{
+    if (e.target.setCustomValidity) e.target.setCustomValidity('');
+    if (step !== 5) render();
+  });
   form.addEventListener('change',e=>{
-    if (e.target.name === 'unknown') {field('length').setCustomValidity(''); field('width').setCustomValidity('');}
-    if (e.target.name === 'pack') {preset(e.target.value); field('width').setCustomValidity(''); field('length').setCustomValidity('');}
-    render();
+    if (e.target.name === 'pack') preset(e.target.value);
+    if (step !== 5) render();
   });
   form.addEventListener('click',e=>{
     const b = e.target.closest('button');
     if (!b || sending || delivered) return;
+    if (b.dataset.route) {choose(b.dataset.route); return;}
+    if (b.dataset.goto) {advance(Number(b.dataset.goto)); return;}
+    if (b === back) {navigate(itinerary()[itinerary().indexOf(step)-1]); return;}
     if (b.dataset.size) size(...b.dataset.size.split(','));
-    if (b.hasAttribute('data-reference')) {preset('Essentiel'); field('length').setCustomValidity(''); field('width').setCustomValidity('');}
-    if (b.dataset.goto) { const n=Number(b.dataset.goto); if(n<=step || valid(step)) show(n); }
-    if (b === back && step > 1) show(step-1);
-    render();
+    if (b.hasAttribute('data-reference')) compact();
+    if (b !== submit) render();
   });
   function project(c,q) {
     const summary = rows(c,q);
+    if (route === 'lc63') {
+      return {offerId:'lc63',source:'configurateur-piscine',projet:'Piscine',poolType:'wood',priceVersion:Q.version,
+        configuration:Q.lc63,prenom:c.first.trim(),nom:c.last.trim(),emailClient:c.email.trim(),tel:c.phone.trim(),codePostal:c.postal,
+        typeProjet:'Bois',pack:'LC 6.3',taille:'6 × 3 m',length:Q.lc63.length,width:Q.lc63.width,pose:Q.lc63.pose,
+        chauffageTxt:'Pompe à chaleur incluse',couvertureTxt:'Volet PVC manuel inclus',estimationText:q.label,
+        configurationDetails:summary.map(r=>r.join(' : ')).join('\n'),message:c.note.trim(),website:c.website || ''};
+    }
     const configuration = {};
     for (const k of ['pack','material','length','width','depth','pose','terrain','access','cover','heating','treatment','liner','terrace','unknown','robot','haul','landscape','serenite']) configuration[k]=c[k];
     const poolType = c.material === 'Béton' ? 'concrete' : c.material === 'Bois' ? 'wood' : 'undecided';
@@ -136,28 +218,63 @@
       estimationText:q.label,configurationDetails:summary.map(r=>r.join(' : ')).join('\n'),message:c.note.trim(),website:c.website || ''};
   }
   form.addEventListener('submit',async e=>{
-    e.preventDefault(); if(sending || delivered || !valid(step)) return;
-    if(step < 4) { completedSteps=Math.max(completedSteps,step); show(step+1); return; }
-    for (let n=1;n<4;n++) {
+    e.preventDefault();
+    if (sending || delivered || step === 1) return;
+    const path = itinerary(), position = path.indexOf(step);
+    if (position < path.length-1) {advance(path[position+1]); return;}
+    for (const n of path.slice(1,-1)) {
       if (!steps[n-1].querySelector(':invalid')) continue;
-      show(n);valid(n);return;
+      show(n); valid(n); return;
     }
+    if (!valid(step)) return;
     const c=values(), q=Q.quote(c);
-    sending=true; if(mobile) mobile.setAttribute('aria-disabled','true');
+    sending=true;
+    if(mobile) mobile.setAttribute('aria-disabled','true');
     try {
       const payload=project(c,q);
       delivered=await api.send(payload,{button:submit,status,rows:rows(c,q),requireId:true,
-        sourceOffer:intent==='lc-6-3'?'LC_6_3':intent==='beton'?'concrete':'general_pool',
-        successText:'Votre demande a bien été enregistrée. LC Création vous recontactera pour étudier votre projet. '+q.label+'.'});
+        sourceOffer:route==='lc63'?'LC_6_3':route==='concrete'?'concrete':'general_pool',
+        successText:route==='lc63'?'Votre demande pour l’offre LC 6.3 à '+q.label+' a bien été enregistrée. LC Création vous recontactera pour convenir d’un rendez-vous.':
+          'Votre demande a bien été enregistrée. LC Création vous recontactera pour étudier votre projet. '+q.label+'.'});
       if(delivered) {
         for(const x of form.elements) x.disabled=true;
-        if(mobile) mobile.textContent='Projet enregistré';
+        if(mobile) mobile.textContent='Demande enregistrée';
       }
     } finally {sending=false;if(mobile && !delivered) mobile.removeAttribute('aria-disabled');}
   });
   if(mobile) {
-    mobile.href='#pool-form'; mobile.addEventListener('click',e=>{e.preventDefault();if(!sending && !delivered) form.requestSubmit(submit);});
+    mobile.href='#pool-form';
+    mobile.addEventListener('click',e=>{
+      e.preventDefault();
+      if (sending || delivered) return;
+      if (step === 1) form.querySelector('[data-route="wood"]').focus();
+      else form.requestSubmit(submit);
+    });
   }
-  show(1,false);
-  api.track('start');
+  const knownIntents = ['lc-6-3','beton','piscine-beton','bois','piscine-bois','compacte','bali','4x2','8x4'];
+  function openIntent(initial,previousHash='') {
+    if (sending || delivered) return;
+    const query = new URLSearchParams(location.search);
+    const hash = location.hash.slice(1);
+    if (!initial && !knownIntents.includes(hash) && (hash || !knownIntents.includes(previousHash))) return;
+    const intent = knownIntents.includes(hash) ? hash : (query.get('projet') === 'offre-6x3' ? 'lc-6-3' : '');
+    if (intent === 'compacte' || intent === 'bali') activateMaterial('wood');
+    if (intent === 'compacte') {route='wood'; compact();}
+    if (intent === 'bali') {
+      if (!field('pack').querySelector('[value="bali"]')) field('pack').add(new Option('Inspiration Bali','bali'));
+      size(6,3); preset('bali');
+    }
+    if (intent === '4x2' || intent === '8x4') size(...intent.split('x'));
+    if (query.get('serenite') === '1') field('serenite').checked = true;
+    if (query.get('scope') === 'complete') field('landscape').checked = true;
+    if (['complete','terrace'].includes(query.get('scope'))) field('terrace').value = 'À étudier';
+    const direct = {'lc-6-3':'lc63','beton':'concrete','piscine-beton':'concrete','bois':'wood','piscine-bois':'wood','compacte':'wood','bali':'wood'};
+    route = Object.hasOwn(direct,intent) ? direct[intent] : '';
+    form.dataset.route = route;
+    if (initial) api.track('start');
+    if (route) choose(route,!initial);
+    else {furthest=0;show(1,!initial);}
+  }
+  openIntent(true);
+  window.addEventListener('hashchange',e=>openIntent(false,new URL(e.oldURL).hash.slice(1)));
 })();

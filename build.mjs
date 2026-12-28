@@ -13,14 +13,14 @@ const A = JSON.parse(await read('dist/assets/manifest.json'));
 const pages = {'index.html': createHome(A), ...createPages(A)};
 const commonScripts = ['assets/lc-tracking-production.js?v=20261202'];
 const forms = 'src/forms/';
-const commonFormScripts = [...commonScripts, 'assets/forms-runtime.js?v=20261202'];
+const commonFormScripts = ['assets/lc-tracking-production.js?v=20261228', 'assets/forms-runtime.js?v=20261202'];
 pages['contact.html'].scripts = [...commonScripts, 'assets/landscape-contact.js'];
 
 pages['configurateur-piscine.html'] = {
   title: 'Configurer ma piscine sur mesure · dès 17 900 € TVAC',
-  description: 'Piscine à partir de 17 900 € TVAC. Choisissez vos dimensions, votre terrain et vos équipements, ou personnalisez la LC 6.3 à 25 900 € TVAC.',
-  body: renderForm(A), css: ['assets/project-form.css?v=20261202'],
-  scripts: [...commonFormScripts, 'assets/pool-pricing.js?v=20261202', 'assets/quote-project.js?v=20261202', 'assets/project-form.js?v=20261202']
+  description: 'Choisissez une piscine bois ou béton sur mesure, ou demandez directement l’offre LC 6.3 à 25 900 € TVAC.',
+  body: renderForm(A), css: ['assets/project-form.css?v=20261228'],
+  scripts: [...commonFormScripts, 'assets/pool-pricing.js?v=20261202', 'assets/quote-project.js?v=20261228', 'assets/project-form.js?v=20261228']
 };
 for (const alias of ['configurer.html','configurateur-projet.html']) {
   pages[alias] = {title:'Configurer ma piscine', description:'Votre configurateur piscine LC Création.', noindex:true,

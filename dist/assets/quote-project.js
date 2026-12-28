@@ -8,6 +8,11 @@
   const sizes = { Compacte: [5, 3.2], Familiale: [6, 4.2], Grande: [8.35, 4.9] };
   const packs = ['Essentiel', 'Confort', 'Luxe'];
   const covers = { Essentiel: 'Bâche à bulles avec enrouleur', Confort: 'Volet PVC manuel', Luxe: 'Volet motorisé polycarbonate', lc63: 'Volet PVC manuel' };
+  const lc63 = Object.freeze({
+    material: 'Bois', pack: 'lc63', length: 6, width: 3, pose: 'Standard de l’offre',
+    liner: 'standard', heating: 'Pompe à chaleur', cover: covers.lc63
+  });
+  const lc63Inclusions = 'Terrassement standard, dalle, pose, filtration, pompe à chaleur, volet PVC manuel, mise en service et premier contrôle Sérénité offert.';
   const money = n => new Intl.NumberFormat('fr-BE', {maximumFractionDigits: 0}).format(n) + ' €';
   function quote(c) {
     const size = Object.keys(sizes).find(k => sizes[k][0] === Number(c.length) && sizes[k][1] === Number(c.width));
@@ -17,9 +22,9 @@
     let base, amount, options = 0, pose = 0;
     const extra = [];
     if (pack === 'lc63') {
-      if (Number(c.length) !== 6 || Number(c.width) !== 3 || c.pose !== 'Standard de l’offre' || c.heating !== 'Pompe à chaleur' || c.cover !== covers.lc63 || c.liner !== 'Blue') return custom;
+      if (Number(c.length) !== 6 || Number(c.width) !== 3 || c.pose !== lc63.pose || c.heating !== lc63.heating || c.cover !== lc63.cover || !['standard','Blue'].includes(c.liner)) return custom;
       base = amount = 25900;
-      if (c.treatment !== 'Traitement manuel') extra.push('Traitement');
+      if (c.treatment && c.treatment !== 'Traitement manuel') extra.push('Traitement');
       if (c.robot) extra.push('Robot');
     } else {
       if (!size || !packs.includes(pack) || !['Hors-sol', 'Semi-enterrée', 'Enterrée'].includes(c.pose)) return custom;
@@ -37,5 +42,5 @@
     return { base, amount, pose, options, extra, size: size || '', version,
       label: money(amount) + ' TVAC' + (extra.length ? ' + suppléments sur étude' : '') };
   }
-  return { version, study, sizes, covers, money, quote };
+  return { version, study, sizes, covers, lc63, lc63Inclusions, money, quote };
 });

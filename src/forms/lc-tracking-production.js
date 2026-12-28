@@ -123,11 +123,16 @@
     function val(id) { var e = d.getElementById(id); return e ? e.value : ''; }
     var form = d.getElementById('pool-form');
     if (form) {
-      var fields = form.elements, material = fields.namedItem('material').value;
+      var fields = form.elements, materialInput = fields.namedItem('material');
+      var material = materialInput ? materialInput.value : '';
+      var route = form.dataset.route;
+      var directOffer = route === 'lc63';
+      var selectedOffer = directOffer ? 'LC_6_3' : route === 'concrete' ? 'concrete' : route === 'wood' ? 'general_pool' : state.offer;
       var ranges = {'Moins de 15 000 €':'under_15k','15 000 à 20 000 €':'15_20k','20 000 à 30 000 €':'20_30k','30 000 à 40 000 €':'30_40k','Plus de 40 000 €':'40k_plus'};
       var timings = {'Dans les 3 à 6 mois':'3_6_months','Dans les 6 à 12 mois':'6_12_months','Pour la saison suivante':'next_season'};
-      return {form_name:'configurateur_piscine',source_offer:state.offer,pool_type:material==='Béton'?'concrete':material==='Bois'?'wood':'undecided',
-        budget_band:ranges[fields.budget.value] || 'unknown',project_timing:timings[fields.timing.value] || 'research',dimension_band:fields.unknown.checked || !fields.namedItem('length').value || !fields.width.value ? 'unknown' : 'custom'};
+      return {form_name:'configurateur_piscine',source_offer:selectedOffer,pool_type:directOffer||route==='wood'?'wood':route==='concrete'||material==='Béton'?'concrete':material==='Bois'?'wood':'undecided',
+        budget_band:directOffer?'unknown':ranges[fields.budget.value] || 'unknown',project_timing:directOffer?'research':timings[fields.timing.value] || 'research',
+        dimension_band:directOffer?'6x3':fields.unknown.checked || !fields.namedItem('length').value || !fields.width.value ? 'unknown' : 'custom'};
     }
     var size = d.querySelector('input[name="taille"]:checked');
     var timing = val('project-timing') || val('config-delai');
@@ -170,9 +175,11 @@
     }
   }
   function step(number) {
-    if (number < 2 || number > 4) return;
+    var form = d.getElementById('pool-form');
+    var count = form && form.dataset.route ? (form.dataset.route === 'lc63' ? 2 : 5) : 4;
+    if (number < 2 || number > count) return;
     start();
-    var attempt = state.attempt, percent = (number - 1) * 25;
+    var attempt = state.attempt, percent = Math.round((number - 1) * 100 / count);
     if (!attempt || attempt.milestones.indexOf(percent) >= 0) return;
     attempt.milestones.push(percent);
     dispatch('configurator_step_progress', Object.assign(params(), { progress_percent: percent }), attempt.id + '-progress-' + percent); save();

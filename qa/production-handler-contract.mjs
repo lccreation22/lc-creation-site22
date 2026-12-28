@@ -6,8 +6,9 @@ import vm from 'node:vm';
 import http from 'node:http';
 import https from 'node:https';
 import { fileURLToPath } from 'node:url';
+import projectPricing from '../src/forms/quote-project.js';
 const formRoot = new URL('../src/forms/', import.meta.url);
-const source = name => fs.readFileSync(new URL(name, formRoot), 'utf8');
+const source = name => fs.readFileSync(new URL(name, formRoot), 'utf8').replace(/\r\n/g, '\n');
 const denyNetwork = () => { throw Error('Network is forbidden in this test'); };
 http.request = http.get = https.request = https.get = denyNetwork;
 process.env.RESEND_API = 'local-test-only';
@@ -89,6 +90,26 @@ assert.ok(wood.includes('Plage/terrasse : Composite (30 m²)'), 'Historical plag
 const trap=await run({...project.capture[0],website:'robot.invalid'});
 assert.equal(trap.data.skipped,'honeypot');assert.equal(trap.emails.length,0);
 const noPost=await run({},'GET');assert.equal(noPost.status,405);assert.equal(noPost.emails.length,0);
+const fixedOffer = {
+  offerId: 'lc63', priceVersion: projectPricing.version, estimationText: projectPricing.quote(projectPricing.lc63).label,
+  prenom: 'Test', nom: 'Offre', emailClient: 'test@example.invalid', codePostal: '1390', tracking
+};
+const direct = await run({...fixedOffer, configuration: {material:'Béton',length:8,width:4}, chauffageTxt:'Sans chauffage'});
+assert.equal(direct.status,200);
+assert.match(direct.emails[0].subject,/piscine bois.*LC 6\.3/);
+assert.match(direct.emails[0].text,/6 × 3 m/);
+assert.match(direct.emails[0].text,/25\s?900 € TVAC/);
+assert.match(direct.emails[0].text,/Pompe à chaleur incluse/);
+assert.doesNotMatch(direct.emails[0].text,/Sans chauffage|8 × 4 m/);
+assert.equal(direct.data.tracking.parameters.source_offer,'LC_6_3');
+assert.equal(direct.data.tracking.parameters.dimension_band,'6x3');
+assert.match(results['Béton'].emails[0].subject,/piscine béton/);
+for (const [changes,expected] of [[{estimationText:'17 900 € TVAC'},409],[{codePostal:''},422],[{emailClient:''},422]]) {
+  const invalid=await run({...fixedOffer,...changes});
+  assert.equal(invalid.status,expected);
+  assert.equal(invalid.emails.length,0);
+}
+console.log('OK demande directe LC 6.3 : offre fixe, coordonnées, attribution et libellés bois/béton');
 accepted=false;
 const originalError=console.error;console.error=()=>{};
 const failure=await run(project.capture[0]);console.error=originalError;

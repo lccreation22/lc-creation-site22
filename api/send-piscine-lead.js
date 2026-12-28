@@ -1,6 +1,22 @@
 import projectPricing from '../src/forms/quote-project.js';
 import { leadSubmissionId, queueLeadBackup } from '../lc-lead-backup.js';
 
+function fixedOfferLead(body) {
+  const c = projectPricing.lc63;
+  return {
+    offerId: 'lc63', source: 'configurateur-piscine', projet: 'Piscine', typeProjet: 'Bois',
+    poolType: 'wood', pack: 'LC 6.3', configuration: c, length: c.length, width: c.width,
+    taille: c.length + ' × ' + c.width + ' m', pose: c.pose,
+    terrain: 'Conditions standards de chantier à vérifier',
+    chauffageTxt: 'Pompe à chaleur incluse', couvertureTxt: 'Volet PVC manuel inclus',
+    configurationDetails: projectPricing.lc63Inclusions,
+    evacChoice: 'Sur devis si nécessaire', plageMateriau: 'Hors offre',
+    prenom: body.prenom, nom: body.nom, emailClient: body.emailClient, tel: body.tel,
+    codePostal: body.codePostal, message: body.message, priceVersion: body.priceVersion,
+    estimationText: body.estimationText, submission_id: body.submission_id, tracking: body.tracking
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -25,6 +41,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, skipped: "honeypot" });
     }
 
+    if (body.offerId === 'lc63') body = fixedOfferLead(body);
     if (body.priceVersion || body.configuration && body.configuration.material) {
       if (body.priceVersion !== projectPricing.version || !body.configuration) return res.status(409).json({ok:false, code:"price_version"});
       const c = body.configuration;
@@ -113,7 +130,9 @@ export default async function handler(req, res) {
         message || "(aucun message complémentaire)"
       ].join("\n");
     } else {
-      subject = `Demande estimation piscine bois – ${prenom || ""} ${nom || ""}`.trim();
+      const material = body.configuration?.material === 'Béton' || body.poolType === 'concrete' ? 'béton' : 'bois';
+      const offer = body.offerId === 'lc63' ? ' – Offre LC 6.3' : '';
+      subject = `Demande estimation piscine ${material}${offer} – ${prenom || ""} ${nom || ""}`.trim();
 
       text = [
         "Nouvelle configuration piscine via le site LC Création",
