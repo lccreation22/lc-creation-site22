@@ -495,6 +495,16 @@ img[src$="/finitions-detail-lc-creation.webp"]{object-position:50% 60%}
   :root { --booking-bar-height: 2rem; --header-scroll-offset: calc(88px + var(--booking-bar-height)); }
   .lc-form-page .config-steps { top: var(--header-scroll-offset); }
 }
+@media (max-width: 30rem) {
+  :root { --booking-bar-height: 2.875rem; }
+  .booking-status {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    gap: .125rem .5rem;
+  }
+  .booking-status strong { grid-column: 1 / -1; text-align: center; }
+}
 
 /* Une même silhouette pour les actions du site, y compris les formulaires. */
 body[data-page] .btn:is(.btn-primary, .btn-dark, .btn-outline, .btn-light, .btn-secondary, .btn-text),

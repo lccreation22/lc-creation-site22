@@ -1,8 +1,8 @@
 const reservedPercent = 50;
-const bookingBanner = `<aside class="booking-status" aria-label="Disponibilité du planning">
-  <strong>Places limitées</strong>
-  <progress max="100" value="${reservedPercent}" aria-label="Créneaux réservés" aria-valuetext="${reservedPercent} % du planning réservé">${reservedPercent} %</progress>
-  <span>${reservedPercent} % complet</span>
+const bookingBanner = `<aside class="booking-status" aria-label="Planning 2027">
+  <strong>Planning 2027 · Places limitées</strong>
+  <progress max="100" value="${reservedPercent}" aria-label="Créneaux réservés en 2027">${reservedPercent} %</progress>
+  <span>${reservedPercent} % des créneaux réservés</span>
 </aside>`;
 
 export const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
