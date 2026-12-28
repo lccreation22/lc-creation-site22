@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "node build.mjs --production",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/amenagements",

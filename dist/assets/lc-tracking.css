@@ -1,1 +1,81 @@
-.lc-consent{position:fixed;z-index:10000;bottom:16px;left:16px;right:16px;max-width:760px;margin:auto;padding:20px;background:#fff;color:#18251e;border:1px solid #ccd4cb;box-shadow:0 8px 40px #0003;font:15px/1.5 Arial,sans-serif}.lc-consent[hidden]{display:none}.lc-consent h2{margin:0 0 8px;font:700 20px/1.3 Arial,sans-serif;letter-spacing:0}.lc-consent p{margin:0 0 12px}.lc-consent-actions{display:flex;flex-wrap:wrap;gap:8px}.lc-consent button{padding:10px 14px;min-height:44px;background:#fff;color:#233426;border:1px solid #45642c;border-radius:3px;font:600 14px/1.3 Arial,sans-serif;cursor:pointer}.lc-consent button:hover,.lc-consent button:focus-visible{outline:2px solid #45642c;outline-offset:2px}.lc-consent-settings{background:transparent;color:inherit;border:0;text-decoration:underline;cursor:pointer;font:inherit;padding:6px}.lc-consent a{color:#355825}@media(max-width:480px){.lc-consent{bottom:8px;left:8px;right:8px;padding:16px;max-height:80vh;overflow:auto}.lc-consent-actions button{flex:1 1 100%}}
+.lc-consent {
+  position: fixed;
+  z-index: 10000;
+  inset-inline: 12px;
+  bottom: 16px;
+  max-width: 610px;
+  max-height: 85vh;
+  max-height: 85svh;
+  overflow: auto;
+  margin-inline: auto;
+  padding: 16px 18px;
+  background: #fff;
+  color: #172335;
+  border: 1px solid #c8cfd5;
+  border-radius: 12px;
+  box-shadow: 0 6px 26px #0003;
+  font: 14px/1.45 Arial, sans-serif;
+}
+.lc-consent[hidden] { display: none; }
+.lc-consent-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+.lc-consent h2 {
+  margin: 0;
+  color: #172335;
+  font: 700 17px/1.25 Arial, sans-serif;
+  letter-spacing: 0;
+}
+.lc-consent p {
+  margin: 6px 0 10px;
+  color: #304158;
+  font: inherit;
+}
+.lc-consent a {
+  color: #233d60;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.lc-consent-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.lc-consent button {
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #627186;
+  border-radius: 999px;
+  background: #fff;
+  color: #192b3f;
+  font: 600 14px/1.2 Arial, sans-serif;
+  cursor: pointer;
+}
+.lc-consent button:hover { background: #eef2f6; }
+.lc-consent :is(a, button):focus-visible {
+  outline: 2px solid #18395b;
+  outline-offset: 2px;
+}
+.lc-consent-settings {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px;
+}
+@media (max-width: 560px) {
+  .lc-consent { inset-inline: 8px; padding: 12px; }
+  .lc-consent-actions { gap: 4px; }
+  .lc-consent button { padding-inline: 3px; font-size: 13px; }
+  /* When the mobile action bar is hidden, use the space it would occupy. */
+  body:is(.intro-in-view, .menu-is-open) .lc-consent {
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  }
+}

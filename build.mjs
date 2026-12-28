@@ -14,6 +14,7 @@ const pages = {'index.html': createHome(A), ...createPages(A)};
 const commonScripts = ['assets/lc-tracking-production.js?v=20261202'];
 const forms = 'src/forms/';
 const commonFormScripts = [...commonScripts, 'assets/forms-runtime.js?v=20261202'];
+pages['contact.html'].scripts = [...commonScripts, 'assets/landscape-contact.js'];
 
 pages['configurateur-piscine.html'] = {
   title: 'Configurer ma piscine sur mesure · dès 17 900 € TVAC',

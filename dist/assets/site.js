@@ -2,7 +2,7 @@
   'use strict';
   const menu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('navigation');
-  const mobileBarTrigger = document.querySelector('.company-intro, .lc-piscines-hero .btn-primary, .lc-realisations-hero');
+  const mobileBarTrigger = document.querySelector('.company-intro, .lc-piscines-hero .btn-primary, .lc-realisations-hero, .lc-amenagement-hero .btn-primary, #amenagement');
   if (mobileBarTrigger && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
       document.body.classList.toggle('intro-in-view', entry.isIntersecting || entry.boundingClientRect.top >= 0);
@@ -10,11 +10,40 @@
     document.body.classList.toggle('intro-in-view', mobileBarTrigger.getBoundingClientRect().bottom > 0);
     observer.observe(mobileBarTrigger);
   }
-  const setMenu = open => { menu?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('is-open', open); document.body.classList.toggle('menu-is-open', open); };
-  menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-  nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
-  window.matchMedia('(min-width: 1121px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
+  if (menu && nav) {
+    const links = [...nav.querySelectorAll('a[href]')];
+    const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+    const setMenu = open => {
+      menu.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-is-open', open);
+    };
+    menu.addEventListener('click', () => {
+      const open = !isOpen();
+      setMenu(open);
+      if (open) links[0]?.focus({ preventScroll: true });
+    });
+    nav.addEventListener('click', event => {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (!isOpen()) return;
+      const leaveMenu = event.key === 'Tab' && event.target === (event.shiftKey ? links[0] : links[links.length - 1]);
+      if (event.key === 'Escape' || leaveMenu) {
+        event.preventDefault();
+        setMenu(false);
+        menu.focus({ preventScroll: true });
+      }
+    });
+    const dismissOutside = event => {
+      if (isOpen() && !nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
+    };
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('pointerdown', dismissOutside);
+    window.matchMedia('(min-width: 1121px)').addEventListener('change', event => {
+      if (event.matches) setMenu(false);
+    });
+  }
   document.querySelectorAll('[data-comparison]').forEach(el => {
     const input = el.querySelector('input[type="range"]');
     const update = () => el.style.setProperty('--split', `${input.value}%`);

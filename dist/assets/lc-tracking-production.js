@@ -203,10 +203,19 @@
   }
   function consentUI() {
     panel = d.createElement('section'); panel.className = 'lc-consent'; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Choix des cookies'); panel.hidden = consent.chosen;
-    panel.innerHTML = '<h2>Votre choix de confidentialité</h2><p>Avec votre accord, nous mesurons les visites et les demandes avec Google Analytics. Les cookies publicitaires Meta et Google permettent aussi de mesurer nos publicités et de vous proposer des rappels. Le configurateur fonctionne quel que soit votre choix. <a href="/politique-confidentialite.html">Confidentialité</a></p><div class="lc-consent-actions"><button type="button" data-consent="all">Tout accepter</button><button type="button" data-consent="none">Tout refuser</button><button type="button" data-consent="analytics">Mesure des visites uniquement</button></div>';
-    panel.addEventListener('click', function (e) { var v = e.target.getAttribute('data-consent'); if (v) choose(v !== 'none', v === 'all'); });
+    panel.innerHTML = '<div class="lc-consent-heading"><h2>Vos choix de cookies</h2><a href="/politique-confidentialite.html">Confidentialité</a></div>' +
+      '<p>Avec votre accord, Google mesure les visites et les demandes. Google et Meta mesurent et personnalisent les publicités.</p>' +
+      '<div class="lc-consent-actions"><button type="button" data-consent="none">Tout refuser</button><button type="button" data-consent="analytics">Mesure seule</button><button type="button" data-consent="all">Tout accepter</button></div>';
+    var modifyingChoice = false;
+    panel.addEventListener('click', function (e) {
+      var v = e.target.getAttribute('data-consent');
+      if (!v) return;
+      choose(v !== 'none', v === 'all');
+      if (modifyingChoice) button.focus({ preventScroll: true });
+      modifyingChoice = false;
+    });
     d.body.appendChild(panel);
-    var button = d.createElement('button'); button.type = 'button'; button.className = 'lc-consent-settings'; button.textContent = 'Choix des cookies'; button.addEventListener('click', function () { panel.hidden = false; panel.querySelector('button').focus(); });
+    var button = d.createElement('button'); button.type = 'button'; button.className = 'lc-consent-settings'; button.textContent = 'Choix des cookies'; button.addEventListener('click', function () { modifyingChoice = true; panel.hidden = false; panel.querySelector('button').focus(); });
     (d.querySelector('footer') || d.body).appendChild(button);
   }
   // Public calls are all guarded; tracking failures cannot interrupt a lead or navigation.

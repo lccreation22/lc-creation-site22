@@ -1,0 +1,36 @@
+.landscape-contact { background: #101d2e; color: #f2f5fa; }
+.landscape-contact-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); }
+.landscape-contact h2 { margin: 0 0 1rem; }
+.landscape-contact .intro { color: #c4cfde; }
+.landscape-contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.landscape-contact form > label { margin-top: 1rem; }
+.landscape-contact label { display: grid; gap: .45rem; color: #f2f5fa; font-weight: 600; }
+.landscape-contact input, .landscape-contact textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .8rem 1rem;
+  border: 1px solid #8794a2;
+  border-radius: .6rem;
+  background: #fff;
+  color: #121b26;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  scroll-margin-block: 1rem 5.5rem;
+}
+.landscape-contact textarea { resize: vertical; }
+.landscape-contact :is(input, textarea, button, a):focus-visible { outline: 3px solid #f4d276; outline-offset: 3px; }
+.landscape-contact .landscape-contact-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.landscape-contact-privacy { margin-block: 1rem; color: #c4cfde; font-size: .875rem; }
+.landscape-contact-privacy a { color: #f4d276; text-decoration: underline; }
+#landscape-contact-status { color: #f2f5fa; scroll-margin-block: 1rem 5.5rem; }
+#landscape-contact-status:empty { margin: 0; }
+#landscape-contact-status:focus { outline: none; }
+@media (max-width: 800px) {
+  .landscape-contact-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}
+@media (max-width: 560px) {
+  .landscape-contact-fields { grid-template-columns: minmax(0, 1fr); }
+  .landscape-contact form > button { width: 100%; }
+}

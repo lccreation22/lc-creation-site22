@@ -104,14 +104,14 @@ body[data-page="realisations.html"] .lc-page-hero-photo .lc-page-visual img,body
 .confidence-number{font-size:29px;color:var(--gold-hover);font-weight:400}
 .confidence-icon{color:var(--gold-hover);border-color:#6b613f;width:34px;height:34px;font-size:18px}
 .confidence-link{color:#d4deeb}
-.luxury-collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:50px}
+.luxury-collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:50px}
 .luxury-collection article{display:flex;flex-direction:column;align-items:flex-start;padding:28px 4px 12px;border-top:1px solid #536078;min-width:0}
 .collection-index{color:var(--gold-hover);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-.luxury-collection h3{font-size:42px;line-height:1.1;margin:26px 0 18px}
-.luxury-collection p{font-size:15px;max-width:31ch;line-height:1.7}
+.luxury-collection h3{font-size:42px;line-height:1.1;margin:0 0 18px}
+.luxury-collection p{font-size:15px;max-width:47ch;line-height:1.7}
 .luxury-collection .collection-price{font-size:24px;color:white;margin-top:auto;padding-top:24px}
 .collection-price small{font-size:11px;font-weight:400;color:#adbbcc}
-.luxury-collection .link-arrow{margin-top:8px}
+.luxury-collection .link-arrow{margin-top:auto}
 .other-formats{border-color:var(--line);padding-top:30px;margin-top:42px;color:var(--muted)}
 .other-formats a{color:#e4cf90;font-weight:500}
 .evening-home{padding-bottom:24px}
@@ -543,6 +543,32 @@ body[data-page] .mobile-action-bar a[href^="tel:"]:hover {
 .btn > span[aria-hidden="true"], .btn > .icon-arrow { display: none; }
 .btn:disabled { opacity: .55; cursor: default; }
 
+.lc-pool-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(.85rem, 3vw, 2rem);
+  padding-bottom: .75rem;
+}
+.lc-pool-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold-hover);
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.lc-structure-actions { margin-top: 1.5rem; }
+.lc-concrete-hero { padding: clamp(1.5rem, 4vw, 3.75rem) 0; }
+.lc-concrete-hero .lc-page-visual img { aspect-ratio: 3 / 2; }
+.lc-concrete-study { align-items: center; }
+.lc-concrete-study .lc-option-list { margin: 0; }
+@media (max-width: 800px) {
+  .lc-concrete-hero { padding: .8rem 0 2rem; }
+  .lc-concrete-hero .lc-page-hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; }
+  .lc-concrete-hero .lc-page-visual { order: -1; }
+  .lc-concrete-hero .lc-page-hero-copy h1 { margin-top: 0; }
+}
 .lc-structure-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -14,7 +14,7 @@ export default function createHome(A) {
       <a class="btn btn-primary company-contact" href="contact.html">Parler de mon projet <span aria-hidden="true">↗</span></a>
     </div>
     <figure class="company-intro-photo">
-      <img src="${A.homeGarden}" alt="Cour aménagée à Nivelles avec une terrasse, un accès pavé et des massifs plantés devant la maison." width="1600" height="1200" fetchpriority="high">
+      <img src="${A.homeGarden}" srcset="${A.homeGardenSrcset}" sizes="(max-width: 800px) 100vw, 50vw" alt="Cour aménagée à Nivelles avec une terrasse, un accès pavé et des massifs plantés devant la maison." width="1600" height="1200" fetchpriority="high">
       <figcaption class="caption">Nivelles · Terrasse, pavage et plantations.</figcaption>
     </figure>
   </div>
@@ -39,12 +39,12 @@ export default function createHome(A) {
         <p>Bassins en bois ou en béton, équipements et intégration dans le jardin.</p>
       </a>
       <a href="amenagements.html#terrasse-deux-niveaux">
-        <img src="${A.terrasseNiveaux}" alt="Terrasse en dalles aspect bois avec marches entre les deux niveaux." width="${A.terrasseNiveauxWidth}" height="${A.terrasseNiveauxHeight}" loading="lazy">
+        <img src="${A.terrasseNiveaux}" srcset="${A.terrasseNiveauxSrcset}" sizes="(max-width: 800px) 100vw, 33vw" alt="Terrasse en dalles aspect bois avec marches entre les deux niveaux." width="${A.terrasseNiveauxWidth}" height="${A.terrasseNiveauxHeight}" loading="lazy">
         <h3>Terrasses et allées <span aria-hidden="true">↗</span></h3>
         <p>Terrasses, escaliers et accès pavés pour relier la maison aux différents espaces.</p>
       </a>
       <a href="amenagements.html#allee-plantee">
-        <img src="${A.alleeGraminees}" alt="Pelouse et massif de graminées de part et d’autre d’une allée pavée." width="${A.alleeGramineesWidth}" height="${A.alleeGramineesHeight}" loading="lazy">
+        <img src="${A.alleeGraminees}" srcset="${A.alleeGramineesSrcset}" sizes="(max-width: 800px) 100vw, 33vw" alt="Pelouse et massif de graminées de part et d’autre d’une allée pavée." width="${A.alleeGramineesWidth}" height="${A.alleeGramineesHeight}" loading="lazy">
         <h3>Plantations et pelouses <span aria-hidden="true">↗</span></h3>
         <p>Préparation du sol, création de pelouses et plantation de massifs adaptés au terrain.</p>
       </a>
@@ -70,17 +70,16 @@ export default function createHome(A) {
 <section class="section section-cream collection-home" id="piscines">
   <div class="container">
     <div class="section-heading split-heading">
-      <div><p class="eyebrow">Nos piscines</p><h2>Une piscine pour<br>votre jardin.</h2></div>
+      <div><p class="eyebrow">Nos piscines</p><h2>Votre piscine, en bois ou en béton ?</h2></div>
       <div><p class="intro">${startingPrice}<sup>*</sup></p>
       <a class="btn btn-primary" href="configurateur-piscine.html">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a>
       <p class="caption">* ${conditions}</p></div>
     </div>
     <div class="luxury-collection">
-      <article><span class="collection-index">Piscine bois équipée</span><h3>LC 6.3</h3><p>6 × 3 m. Terrassement standard, dalle, pose et mise en service. Volet PVC manuel et pompe à chaleur inclus.</p><p class="collection-price">25 900 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bois-25900.html">Découvrir la LC 6.3 <span aria-hidden="true">↗</span></a></article>
-      <article><span class="collection-index">Piscine et paysage</span><h3>Bali</h3><p>Un bassin et ses plantations, étudiés ensemble.</p><p class="collection-price"><small>À partir de</small> 29 990 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bali.html">Découvrir Bali <span aria-hidden="true">↗</span></a></article>
-      <article><span class="collection-index">Étude personnalisée</span><h3>Béton</h3><p>Dimensions, escalier et finitions définis selon votre terrain.</p><p class="collection-price">Sur mesure</p><a class="link-arrow" href="piscine-beton.html">Découvrir les piscines béton <span aria-hidden="true">↗</span></a></article>
+      <article><h3>La piscine en bois</h3><p>Une structure rapide à monter, qui peut rester hors-sol ou s’enterrer selon le modèle. Les parties visibles s’habillent de bois ou de pierre.</p><a class="link-arrow" href="piscines.html#bois-premium">Découvrir la piscine bois <span aria-hidden="true">↗</span></a></article>
+      <article><h3>La piscine en béton</h3><p>Un bassin dont vous choisissez les dimensions, la profondeur et l’accès à l’eau, de l’escalier d’angle à la banquette sur toute la largeur.</p><a class="link-arrow" href="piscine-beton.html">Découvrir la piscine béton <span aria-hidden="true">↗</span></a></article>
     </div>
-    <div class="other-formats" id="serenite"><span>Premier contrôle offert avec la LC 6.3. Retrouvez le suivi annuel et les conditions de garantie de votre piscine.</span><a href="serenite-garanties.html">Garanties et Pack Sérénité <span aria-hidden="true">↗</span></a></div>
+    <div class="other-formats" id="serenite"><a href="piscines.html#nos-piscines">Comparer les deux structures <span aria-hidden="true">↗</span></a><a href="serenite-garanties.html">Garanties et Pack Sérénité <span aria-hidden="true">↗</span></a></div>
   </div>
 </section>
 
