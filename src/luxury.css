@@ -246,5 +246,62 @@ body[data-page="realisations.html"] .lc-page-hero-photo .lc-page-visual img,body
 /* Photographie de finitions choisie par le client. */
 img[src$="/finitions-detail-lc-creation.webp"]{object-position:50% 60%}
 
-.home-hero .pool-hero-title{font-size:clamp(2.6rem,5.9vw,5.8rem);line-height:1.04;max-width:15ch}.hero-copy .pool-hero-price{font-size:clamp(1.35rem,2.4vw,2.45rem);margin:18px 0}.home-hero .pool-terms,.lc-piscines-hero .lc-smallprint{font-size:.875rem;line-height:1.5;max-width:65ch;color:white}.lc-offer-strip{padding:32px 0;background:#f4f3ea;color:#14251e}.lc-offer-strip>.container{display:flex;justify-content:space-between;align-items:center;gap:25px}.lc-offer-strip h2{font-size:clamp(1.5rem,3vw,2.8rem);line-height:1.1;margin:.2em 0}.lc-offer-strip .link-arrow{display:block;margin-top:8px}.lc-offer-strip .eyebrow{color:#426046}.hero-conditions.pool-terms{margin-top:15px}@media(max-width:780px){.lc-offer-strip>.container{display:grid}.lc-piscines-hero .lc-page-hero-copy h1{font-size:clamp(2rem,7vw,3rem)}.home-hero .hero-grid{min-height:660px}.home-hero .pool-hero-title{font-size:clamp(2.4rem,9vw,4.4rem)}}
+.home-hero .pool-hero-title{font-size:clamp(2.6rem,5.9vw,5.8rem);line-height:1.04;max-width:15ch}.hero-copy .pool-hero-price{font-size:clamp(1.35rem,2.4vw,2.45rem);margin:18px 0}.home-hero .pool-terms{font-size:.875rem;line-height:1.5;max-width:65ch;color:white}.lc-offer-strip{padding:32px 0;background:#f4f3ea;color:#14251e}.lc-offer-strip>.container{display:flex;justify-content:space-between;align-items:center;gap:25px}.lc-offer-strip h2{font-size:clamp(1.5rem,3vw,2.8rem);line-height:1.1;margin:.2em 0}.lc-offer-strip .link-arrow{display:block;margin-top:8px}.lc-offer-strip .eyebrow{color:#426046}.hero-conditions.pool-terms{margin-top:15px}@media(max-width:780px){.lc-offer-strip>.container{display:grid}.home-hero .hero-grid{min-height:660px}.home-hero .pool-hero-title{font-size:clamp(2.4rem,9vw,4.4rem)}}
 .lc-offer-strip p{color:#33473b}.lc-offer-strip .link-arrow{color:#294c32}
+
+.lc-piscines-hero { padding-bottom: 0; }
+.lc-piscines-hero .lc-page-hero-copy h1 {
+  max-width: 12ch;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.04;
+}
+.lc-piscines-hero .lc-page-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem .55rem;
+  margin: 1.2rem 0 1.6rem;
+  font-size: 1.05rem;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+.lc-piscines-hero .lc-page-price strong {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 650;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.lc-piscines-hero .lc-page-price small { font-size: .88rem; color: inherit; }
+.lc-piscines-hero .lc-page-price sup a { color: inherit; }
+.lc-piscines-price-note {
+  padding-block: 1rem;
+  margin-block: 0;
+  font-size: .85rem;
+  line-height: 1.5;
+  color: #c3cedc;
+  scroll-margin-top: 7rem;
+}
+.pool-hero-action-visible .mobile-action-bar { display: none; }
+@media (max-width: 800px) {
+  .lc-piscines-hero .lc-page-hero-grid {
+    align-items: flex-end;
+    min-height: min(46rem, calc(100svh - 88px));
+    padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+  }
+  .lc-piscines-hero .lc-page-hero-grid::after {
+    background: linear-gradient(180deg, transparent 38%, rgba(3, 10, 19, .2) 53%, rgba(3, 10, 19, .75) 73%, #050d19 100%);
+  }
+  .lc-piscines-hero .lc-page-visual {
+    height: calc(100% - 7rem);
+    mask-image: linear-gradient(#000 77%, transparent);
+  }
+  .lc-piscines-hero .lc-page-hero-copy {
+    width: 100%;
+    padding: 2rem 0 clamp(1.6rem, 5svh, 2.75rem);
+  }
+  .lc-piscines-hero .lc-page-hero-copy h1 { font-size: clamp(2.35rem, 8.6vw, 3.5rem); }
+  .lc-piscines-hero .lc-page-price { margin: .85rem 0 1.25rem; }
+  .lc-piscines-hero .lc-actions { max-width: 23rem; }
+  .lc-piscines-hero .lc-actions .btn { flex: 1 1 100%; justify-content: space-between; min-height: 50px; }
+}

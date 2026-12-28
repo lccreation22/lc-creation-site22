@@ -2,6 +2,14 @@
   'use strict';
   const menu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('navigation');
+  const poolHeroButton = document.querySelector('.lc-piscines-hero .btn-primary');
+  if (poolHeroButton && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('pool-hero-action-visible', entry.isIntersecting || entry.boundingClientRect.top >= 0);
+    });
+    document.body.classList.toggle('pool-hero-action-visible', poolHeroButton.getBoundingClientRect().bottom > 0);
+    observer.observe(poolHeroButton);
+  }
   const setMenu = open => { menu?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('is-open', open); document.body.classList.toggle('menu-is-open', open); };
   menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
   nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
