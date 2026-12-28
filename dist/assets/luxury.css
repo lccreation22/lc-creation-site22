@@ -177,6 +177,14 @@ body[data-page="realisations.html"] .lc-page-hero-photo .lc-page-visual img,body
 .lc-section-heading .intro{color:#c1cddd;font-size:19px}
 .lc-section-heading h2{font-size:clamp(34px,4.2vw,58px);font-weight:400}
 .lc-editorial-split figure img{aspect-ratio:1.4}
+.lc-editorial-split .lc-landscape-photo img {
+  width: auto;
+  max-width: 100%;
+  max-height: 40rem;
+  margin-inline: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
 .lc-editorial-split .lc-section-heading{max-width:560px}
 .lc-editorial-split .spec-list{margin-bottom:16px}
 .lc-comparison thead th{background:#152338;color:#f0f4fa}

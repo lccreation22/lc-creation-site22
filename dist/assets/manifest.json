@@ -3,6 +3,12 @@
   "pool": "assets/piscine-lc-6-3.webp",
   "detail": "assets/detail-pierre-bois.webp",
   "terrace": "assets/terrasse-paysagere.webp",
+  "terrasseNiveaux": "assets/terrasse-deux-niveaux.webp",
+  "terrasseNiveauxWidth": 1200,
+  "terrasseNiveauxHeight": 1600,
+  "alleeGraminees": "assets/allee-graminees.webp",
+  "alleeGramineesWidth": 1440,
+  "alleeGramineesHeight": 648,
   "bali": "assets/bali-illustration.webp",
   "before": "assets/avant-terrassement.webp",
   "after": "assets/apres-piscine-terrasse.webp",
@@ -101,6 +107,14 @@
       "alt": "Allée et clôture réalisées devant une habitation à Braine-l’Alleud.",
       "source": "https://www.lc-creation.be/",
       "category": "landscape"
+    },
+    {
+      "title": "Pavage et plantations",
+      "image": "assets/terrasse-paysagere.webp",
+      "alt": "Détail du pavage au bord d’un massif de graminées.",
+      "category": "landscape",
+      "width": 1200,
+      "height": 1600
     }
   ],
   "baliCaption": "Illustration de projet — ambiance Bali. Ce visuel commercial ne représente pas une réalisation photographiée.",
