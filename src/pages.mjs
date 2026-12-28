@@ -29,7 +29,16 @@ export default function createPages(A = {}) {
   const steps = () => '<div class="steps lc-build-steps">' + (A.steps || []).map((s, i) => '<article class="step"><div class="step-image">' + pic(s.image, s.alt || s.title) + '</div><div class="lc-step-copy"><span class="step-number">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(s.title) + '</h3><p>' + (stepCopy[i] || '') + '</p></div></article>').join('') + '</div><p class="caption">' + esc(A.stepsCaption || 'Notre méthode en images. Photographies de plusieurs interventions LC Création.') + '</p>';
   const guaranteeBand = () => '<div class="proof-band lc-proof-band"><div><strong>10 ans</strong><span>Garantie fabricant sur les structures bois AQUAPINS, selon conditions.</span></div><div><strong>Mise en service</strong><span>Une installation expliquée et une prise en main accompagnée.</span></div><div><strong>Pack Sérénité</strong><span>Un suivi annuel proposé pour votre piscine.</span></div></div>';
   const gallery = (items = A.gallery || []) => '<div class="gallery-grid lc-project-gallery">' + items.map((g, i) => '<figure class="lc-project-image lc-project-image-' + (i % 3) + '">' + '<button class="photo-open" type="button" data-zoom aria-label="Agrandir : ' + esc(g.title || 'Réalisation LC Création') + '">' + pic(g.image, g.alt || g.title, false, '', g.width || 1600, g.height || 1100) + '<span aria-hidden="true">Agrandir ↗</span></button><figcaption><h3>' + esc(g.title || 'Réalisation LC Création') + '</h3>' + (g.city ? '<p>' + esc(g.city) + '</p>' : '') + '</figcaption></figure>').join('') + '</div>';
-  const productCard = (key, alt, label, title, desc, price, href, cta) => '<article class="offer-card lc-product-card' + (key === 'bali' ? ' lc-product-bali' : key === 'concretePlan' ? ' lc-product-plan' : '') + '"><div class="lc-product-photo">' + (key === 'concretePlan' ? architecturalVisual() : image(key, alt)) + '</div><div class="lc-product-copy"><p class="eyebrow">' + label + '</p><h3>' + title + '</h3><p>' + desc + '</p><p class="lc-card-price">' + price + '</p>' + (key === 'bali' ? '<p class="caption">Visuel d’illustration.</p>' : '') + link(cta, href) + '</div></article>';
+  const structureCard = ({title, key, alt, caption, advantages, limits, href, cta}) => `
+    <article class="lc-product-card lc-structure-card">
+      <figure><div class="lc-product-photo">${image(key, alt)}</div><figcaption>${caption}</figcaption></figure>
+      <div class="lc-product-copy">
+        <h3>${title}</h3>
+        <h4>Avantages</h4>${list(advantages)}
+        <h4>Limites</h4>${list(limits)}
+        ${button(cta, href, 'outline')}
+      </div>
+    </article>`;
   const includedLC = [
     ['Le bassin et les finitions', ['Piscine bois premium 6 × 3 m', 'Escalier intégré d’angle', 'Paroi intérieure lisse', 'Double margelle bois de 15 cm à vis invisibles', 'Liner de la sélection standard LC Création']],
     ['Les équipements', ['Filtre PPG Filter+', 'Pompe à vitesse variable Invereco', 'Coffret connecté CLEA 2', 'Deux projecteurs LED', 'Volet hors-sol PVC manuel', 'Pompe à chaleur']],
@@ -55,8 +64,39 @@ export default function createPages(A = {}) {
       '<p class="container lc-piscines-price-note" id="conditions-prix">* ' + conditions + '</p>',
       section('<div class="lc-offer-focus"><div><p class="eyebrow">L’offre LC 6.3</p><h2>Une base claire.<br>Un équipement complet.</h2><p class="lc-page-price"><strong>25 900 €</strong> <small>TVAC</small></p><p>Terrassement standard, dalle, bassin, volet PVC manuel, pompe à chaleur, filtration, pose et mise en service.</p></div><div>' + list(['6 × 3 m', 'Escalier d’angle et double margelle', 'PPG Filter+ · Invereco · CLEA 2', 'Deux LED, volet PVC manuel et pompe à chaleur']) + '<div class="lc-actions">' + button('CONFIGURER MA PISCINE','configurateur-piscine.html#lc-6-3') + link('Détail des inclusions et conditions','piscine-bois-25900.html#inclus') + '</div></div></div>', 'section-dark', 'offre-6x3'),
       section(guaranteeBand() + '<div class="lc-proof-link">' + link('Les garanties et le Pack Sérénité','serenite-garanties.html') + '</div>', 'section-cream lc-compact'),
-      section(intro('Choisir votre piscine','Trois façons de vivre votre jardin.','Le choix dépend de vos envies, du terrain et de l’ensemble des aménagements à réaliser.') + '<div class="grid-3 lc-product-grid">' + productCard('pool','Piscine bois premium LC Création','Bois premium','LC 6.3','Un format 6 × 3 m équipé, avec volet PVC manuel, pompe à chaleur et escalier intégré.','25 900 € TVAC','piscine-bois-25900.html','Découvrir LC 6.3') + productCard('bali','Illustration du projet piscine Bali','Collection Bali','L’esprit vacances.','Une piscine bois et une ambiance paysagère définies avec vous.','À partir de 29 990 € TVAC','piscine-bali.html','Découvrir Bali') + productCard('concretePlan','Schéma de principe d’une piscine sur mesure','Béton sur mesure','Votre espace donne les lignes.','Dimensions, implantation, escalier et abords étudiés pour votre terrain.','Sur étude personnalisée','piscine-beton.html','Découvrir le béton') + '</div><p class="lc-inline-note">Autre dimension en bois ? ' + link('Explorer les autres formats et packs','configurateur-piscine.html') + '</p>', '', 'nos-piscines'),
-      section('<div class="split lc-editorial-split"><div>' + intro('Bois premium','Une structure bois.<br>Une vraie intégration.','Hors-sol, semi-enterrée ou enterrée : l’implantation est définie selon le projet. Le drainage, le support et la protection périphérique font partie de l’étude.') + list(['Des finitions bois ou minérales pour les parties visibles.', 'Une marche intégrée et des margelles pensées pour l’usage.', 'Des équipements accessibles pour l’entretien.']) + button('Voir l’offre LC 6.3','piscine-bois-25900.html','outline') + '</div>' + figure('detail','Raccord du parement pierre, des margelles et de l’escalier extérieur en bois.','Exemple de finition. Habillage et terrasse selon le projet.') + '</div>', 'section-cream', 'bois-premium'),
+      section(
+        '<div class="lc-section-heading"><h2>Votre piscine, en bois ou en béton ?</h2></div>' +
+        '<div class="lc-structure-grid">' +
+        structureCard({
+          title: 'La piscine en bois', key: 'finishWood',
+          alt: 'Piscine hors-sol habillée de lames de bois, avec un escalier assorti.',
+          caption: 'Bassin hors-sol avec habillage et escalier en bois.',
+          advantages: [
+            'Un budget généralement plus accessible à dimensions et équipements comparables.',
+            'Le montage est rapide une fois la dalle prête. Selon le modèle, le bassin peut être hors-sol, semi-enterré ou enterré.'
+          ],
+          limits: [
+            'Le choix des dimensions et des formes dépend des structures disponibles.',
+            'En pose enterrée, le bois demande une protection et un drainage adaptés au terrain.'
+          ],
+          href: '#bois-premium', cta: 'Découvrir la piscine bois'
+        }) +
+        structureCard({
+          title: 'La piscine en béton', key: 'concreteBali',
+          alt: 'Piscine enterrée à margelles en granit gris et liner motif pierre de Bali.',
+          caption: 'Illustration · Margelles en granit et liner motif pierre de Bali.',
+          advantages: [
+            'La longueur, la largeur et la profondeur du bassin s’adaptent à votre projet.',
+            'Vous pouvez dessiner un escalier d’angle, élargir les marches ou prévoir une banquette sur toute la largeur.'
+          ],
+          limits: [
+            'Un budget généralement plus élevé à dimensions et équipements comparables.',
+            'Un chantier plus long, car il faut construire les parois et respecter les temps de séchage.'
+          ],
+          href: 'piscine-beton.html', cta: 'Découvrir la piscine béton'
+        }) + '</div>', '', 'nos-piscines'
+      ),
+      section('<div class="split lc-editorial-split"><div>' + intro('Bois premium','Une structure bois.<br>Une vraie intégration.','Hors-sol, semi-enterrée ou enterrée : l’implantation est définie selon le projet. Le drainage, le support et la protection périphérique font partie de l’étude.') + list(['Des finitions bois ou minérales pour les parties visibles.', 'Une marche intégrée et des margelles pensées pour l’usage.', 'Des équipements accessibles pour l’entretien.']) + button('Voir les finitions','#finitions','outline') + '</div>' + figure('detail','Raccord du parement pierre, des margelles et de l’escalier extérieur en bois.','Exemple de finition. Habillage et terrasse selon le projet.') + '</div>', 'section-cream', 'bois-premium'),
       section(
         intro('Habillage extérieur', 'Les finitions de votre piscine bois.') +
         '<div class="grid-3 lc-finish-grid">' +
@@ -65,7 +105,7 @@ export default function createPages(A = {}) {
           figure('finishGrey', 'Parement en pierre grise sur une piscine bois.', 'Pierre grise') +
         '</div>', '', 'finitions'
       ),
-      section(intro('Comparer les structures','Choisir selon votre projet.','La qualité du projet dépend aussi de sa préparation et de son intégration au terrain.') + '<div class="lc-table-wrap"><table class="lc-comparison"><thead><tr><th scope="col">Votre choix</th><th scope="col">Bois premium</th><th scope="col">Béton sur mesure</th></tr></thead><tbody><tr><th scope="row">Dimensions</th><td>Formats et packs proposés, dont LC 6.3.</td><td>Dimensions définies dans l’étude.</td></tr><tr><th scope="row">Implantation</th><td>Hors-sol, semi-enterrée ou enterrée selon le modèle et le terrain.</td><td>Implantation et structure étudiées pour le terrain.</td></tr><tr><th scope="row">Finitions</th><td>Habillage, margelles, liner et abords à coordonner.</td><td>Revêtement, escalier, margelles et abords à définir.</td></tr><tr><th scope="row">Budget</th><td>Offres de référence et options identifiées.</td><td>Chiffrage personnalisé selon le périmètre.</td></tr><tr><th scope="row">Le point commun</th><td colspan="2">L’étude des accès, des niveaux et des équipements, avec la possibilité de réaliser tout l’aménagement extérieur.</td></tr></tbody></table></div><div class="lc-actions">' + button('CONFIGURER MA PISCINE','configurateur-piscine.html#beton','outline') + '</div>', '', 'beton-sur-mesure'),
+      section(intro('Comparer les structures','Choisir selon votre projet.','La qualité du projet dépend aussi de sa préparation et de son intégration au terrain.') + '<div class="lc-table-wrap"><table class="lc-comparison"><thead><tr><th scope="col">Votre choix</th><th scope="col">Bois premium</th><th scope="col">Béton sur mesure</th></tr></thead><tbody><tr><th scope="row">Dimensions</th><td>Dimensions selon le modèle de structure choisi.</td><td>Dimensions définies dans l’étude.</td></tr><tr><th scope="row">Implantation</th><td>Hors-sol, semi-enterrée ou enterrée selon le modèle et le terrain.</td><td>Implantation et structure étudiées pour le terrain.</td></tr><tr><th scope="row">Finitions</th><td>Habillage, margelles, liner et abords à coordonner.</td><td>Revêtement, escalier, margelles et abords à définir.</td></tr><tr><th scope="row">Budget</th><td>Budget selon le format, la pose et les finitions.</td><td>Chiffrage personnalisé selon le périmètre.</td></tr><tr><th scope="row">Le point commun</th><td colspan="2">L’étude des accès, des niveaux et des équipements, avec la possibilité de réaliser tout l’aménagement extérieur.</td></tr></tbody></table></div><div class="lc-actions">' + button('CONFIGURER MA PISCINE','configurateur-piscine.html#beton','outline') + '</div>', '', 'beton-sur-mesure'),
       section(intro('Notre méthode en images','Du terrain à la première baignade.','Les étapes qui donnent forme à votre piscine, puis à son intégration dans le jardin.') + steps(), 'section-cream', 'etapes'),
       section('<div class="split lc-editorial-split">' + figure('after','Piscine et terrasse réalisées par LC Création') + '<div>' + intro('Un seul projet','La terrasse n’arrive pas<br>après la réflexion.','Les niveaux, les circulations et les matériaux autour de la piscine sont pensés avec elle. Nous pouvons aussi réaliser les allées, les accès et les aménagements paysagers.') + button('Découvrir les aménagements','amenagements.html','outline') + '</div></div>'),
       section(intro('Avant de vous lancer','Vos questions, simplement.') + faq([
