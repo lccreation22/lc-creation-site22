@@ -40,7 +40,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Photographic openings: one image, one offer, two clear actions. */
 .home-hero{padding:0 18px;background:var(--dark)}
-.hero-grid,.lc-page-hero-photo .lc-page-hero-grid{position:relative;isolation:isolate;display:flex;align-items:center;max-width:1644px;min-height:680px;min-height:min(780px,calc(100svh - 116px));margin:0 auto;overflow:hidden;border:0;border-radius:0 0 30px 30px;background:#07111e}
+.hero-grid,.lc-page-hero-photo .lc-page-hero-grid{position:relative;isolation:isolate;display:flex;align-items:center;max-width:1644px;min-height:680px;min-height:min(780px,calc(100svh - 116px - var(--booking-bar-height)));margin:0 auto;overflow:hidden;border:0;border-radius:0 0 30px 30px;background:#07111e}
 .hero-grid:after,.lc-page-hero-photo .lc-page-hero-grid:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,9,17,.94) 0%,rgba(4,13,25,.83) 29%,rgba(5,15,27,.42) 57%,rgba(2,7,13,.08) 100%),linear-gradient(0deg,rgba(3,9,17,.42),transparent 32%);pointer-events:none}
 .hero-visual,.lc-page-hero-photo .lc-page-visual{position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:-2;margin:0;overflow:hidden}
 .hero-visual>img,.lc-page-hero-photo .lc-page-visual img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;object-position:60% 49%}
@@ -63,7 +63,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-bottom a{color:#dce3ed;gap:20px}
 .hero-bottom a span{color:var(--gold)}
 .lc-page-hero{background:var(--dark);padding:0 18px 22px}
-.lc-page-hero-photo .lc-page-hero-grid{min-height:650px;min-height:min(760px,calc(100svh - 116px));padding-inline:54px;gap:0}
+.lc-page-hero-photo .lc-page-hero-grid{min-height:650px;min-height:min(760px,calc(100svh - 116px - var(--booking-bar-height)));padding-inline:54px;gap:0}
 .lc-page-hero-photo .lc-page-hero-copy{max-width:600px;position:relative;z-index:1;padding:60px 0 80px}
 .lc-page-hero-photo .lc-page-hero-copy h1{font-size:clamp(42px,5vw,72px);font-weight:500;line-height:1.05;letter-spacing:-.035em;color:white;max-width:15ch;margin:18px 0 25px}
 .lc-page-hero-photo .lc-page-hero-copy .intro{color:#e0e6ef;font-size:17px;line-height:1.65;max-width:48ch}
@@ -338,13 +338,6 @@ img[src$="/finitions-detail-lc-creation.webp"]{object-position:50% 60%}
   border-radius: 20px;
 }
 .company-intro-photo figcaption { margin-top: .6rem; }
-.company-contact,
-body[data-page="index.html"] .mobile-action-bar .btn {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #101722;
-}
-.company-contact:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
 .company-presentation .intro { margin-top: 0; }
 .company-services,
 .company-method {
@@ -401,7 +394,7 @@ body[data-page="index.html"] .mobile-action-bar .btn {
     position: static;
     width: 100%;
     height: auto;
-    max-height: calc(100svh - 88px);
+    max-height: calc(100svh - 88px - var(--booking-bar-height));
     object-fit: contain;
     border-radius: 0;
   }
@@ -430,7 +423,7 @@ body[data-page="index.html"] .mobile-action-bar .btn {
 @media (max-width: 800px) {
   .lc-piscines-hero .lc-page-hero-grid {
     align-items: flex-end;
-    min-height: min(46rem, calc(100svh - 88px));
+    min-height: min(46rem, calc(100svh - 88px - var(--booking-bar-height)));
     padding-inline: clamp(1.25rem, 5vw, 2.5rem);
   }
   .lc-piscines-hero .lc-page-hero-grid::after {
@@ -447,5 +440,95 @@ body[data-page="index.html"] .mobile-action-bar .btn {
   .lc-piscines-hero .lc-page-hero-copy h1 { font-size: clamp(2.35rem, 8.6vw, 3.5rem); }
   .lc-piscines-hero .lc-page-price { margin: .85rem 0 1.25rem; }
   .lc-piscines-hero .lc-actions { max-width: 23rem; }
-  .lc-piscines-hero .lc-actions .btn { flex: 1 1 100%; justify-content: space-between; min-height: 50px; }
+  .lc-piscines-hero .lc-actions .btn { flex: 1 1 100%; min-height: 50px; }
 }
+
+/* La disponibilité accompagne le menu dans l’en-tête fixe. */
+:root {
+  --booking-bar-height: 2.25rem;
+  --header-scroll-offset: calc(105px + var(--booking-bar-height));
+  --button-gold: linear-gradient(105deg, #dfb943, #f8e6a3);
+  scroll-padding-top: var(--header-scroll-offset);
+}
+.booking-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--booking-bar-height);
+  gap: clamp(.5rem, 1.4vw, 1rem);
+  padding-inline: .5rem;
+  background: #101a29;
+  border-bottom: 1px solid #3c382b;
+  color: #eef0f3;
+  font-size: .79rem;
+  line-height: 1.25;
+}
+.booking-status strong { color: #f0cf75; }
+.booking-status strong::before {
+  content: '';
+  display: inline-block;
+  width: .43rem;
+  height: .43rem;
+  margin-right: .55rem;
+  border-radius: 50%;
+  background: #edcc71;
+  vertical-align: .08em;
+}
+.booking-status progress {
+  appearance: none;
+  width: clamp(3rem, 13vw, 8rem);
+  height: .38rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #3a4655;
+  color: #edcc71;
+}
+.booking-status progress::-webkit-progress-bar { background: #3a4655; }
+.booking-status progress::-webkit-progress-value { background: var(--button-gold); border-radius: 999px; }
+.booking-status progress::-moz-progress-bar { background: var(--button-gold); border-radius: 999px; }
+.pool-side, .lc-form-page .lc-project-recap, .lc-form-page .config-summary-card { top: var(--header-scroll-offset); }
+@media (max-width: 1120px) {
+  .site-nav { max-height: calc(100svh - var(--header-scroll-offset)); }
+}
+@media (max-width: 800px) {
+  :root { --booking-bar-height: 2rem; --header-scroll-offset: calc(88px + var(--booking-bar-height)); }
+  .lc-form-page .config-steps { top: var(--header-scroll-offset); }
+}
+
+/* Une même silhouette pour les actions du site, y compris les formulaires. */
+body[data-page] .btn:is(.btn-primary, .btn-dark, .btn-outline, .btn-light, .btn-secondary, .btn-text),
+body[data-page] .mobile-action-bar a[href^="tel:"],
+body[data-page] :is(.other-formats, .footer-top) a:is([href^="configurateur-piscine.html"], [href="#pool-form"]) {
+  border-radius: 999px;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+}
+body[data-page] main .btn:is(.btn-primary, .btn-dark, .btn-outline, .btn-light, .btn-secondary, .btn-text) {
+  font-size: .9375rem;
+}
+body[data-page] .btn:is(.btn-primary, .btn-dark),
+body[data-page] :is(.other-formats, .footer-top) a:is([href^="configurateur-piscine.html"], [href="#pool-form"]) {
+  background: var(--button-gold);
+  color: #131821;
+  border: 1px solid #ebcc75;
+}
+body[data-page] .btn:is(.btn-primary, .btn-dark):hover:not(:disabled),
+body[data-page] :is(.other-formats, .footer-top) a:is([href^="configurateur-piscine.html"], [href="#pool-form"]):hover {
+  background: linear-gradient(105deg, #edcd64, #fff0b7);
+  border-color: #f5df99;
+}
+body[data-page] .btn:is(.btn-outline, .btn-light, .btn-secondary, .btn-text),
+body[data-page] .mobile-action-bar a[href^="tel:"] {
+  background: rgba(37, 45, 59, .79);
+  color: #fff;
+  border: 1px solid rgba(218, 228, 240, .54);
+}
+body[data-page] .btn:is(.btn-outline, .btn-light, .btn-secondary, .btn-text):hover:not(:disabled),
+body[data-page] .mobile-action-bar a[href^="tel:"]:hover {
+  background: #354154;
+  border-color: #dfdfde;
+}
+.btn > span[aria-hidden="true"], .btn > .icon-arrow { display: none; }
+.btn:disabled { opacity: .55; cursor: default; }
