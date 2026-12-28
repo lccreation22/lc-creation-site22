@@ -1,4 +1,5 @@
 import renderForm from './src/pool-form.mjs';
+import {startingAmount} from './src/pool-offer.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -17,10 +18,10 @@ const commonFormScripts = ['assets/lc-tracking-production.js?v=20261228', 'asset
 pages['contact.html'].scripts = [...commonScripts, 'assets/landscape-contact.js'];
 
 pages['configurateur-piscine.html'] = {
-  title: 'Configurer ma piscine sur mesure · dès 17 900 € TVAC',
+  title: 'Configurer ma piscine sur mesure · bois dès ' + startingAmount + ' TVAC',
   description: 'Choisissez une piscine bois ou béton sur mesure, ou demandez directement l’offre LC 6.3 à 25 900 € TVAC.',
   body: renderForm(A), css: ['assets/project-form.css?v=20261228'],
-  scripts: [...commonFormScripts, 'assets/pool-pricing.js?v=20261202', 'assets/quote-project.js?v=20261228', 'assets/project-form.js?v=20261228']
+  scripts: [...commonFormScripts, 'assets/pool-pricing.js?v=20261228-carte', 'assets/quote-project.js?v=20261228-carte', 'assets/project-form.js?v=20261228-carte']
 };
 for (const alias of ['configurer.html','configurateur-projet.html']) {
   pages[alias] = {title:'Configurer ma piscine', description:'Votre configurateur piscine LC Création.', noindex:true,

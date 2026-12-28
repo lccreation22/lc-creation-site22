@@ -110,6 +110,85 @@ for (const [changes,expected] of [[{estimationText:'17 900 € TVAC'},409],[{cod
   assert.equal(invalid.emails.length,0);
 }
 console.log('OK demande directe LC 6.3 : offre fixe, coordonnées, attribution et libellés bois/béton');
+const woodConfig = {
+  material:'Bois', pack:'custom', length:6, width:3, pose:'Hors-sol', cover:'Bâche à bulles avec enrouleur',
+  heating:'Sans chauffage', treatment:'Traitement manuel', liner:'Blue', terrain:'Plat', access:'Facile', terrace:'Aucune'
+};
+const concreteConfig = {...woodConfig,material:'Béton',pose:'Enterrée',cover:'Sans couverture'};
+const browser = vm.createContext({});
+vm.runInContext(source('pool-pricing.js'),browser);
+vm.runInContext(source('quote-project.js'),browser);
+function quote(config) {
+  const server = projectPricing.quote(config);
+  const client = browser.LCProjectQuote.quote(config);
+  assert.deepEqual(JSON.parse(JSON.stringify(client)),server);
+  return server;
+}
+for (const [length,width,above,semi,buried,concrete] of [
+  [4,2,17900,18795,19690,29535], [5,3,17900,18795,19690,29535], [6,3,19340,20307,21274,31911],
+  ['7,25','3,5',22630,23762,24893,37340], [8,4,25460,26733,28006,42009], [10,4,29060,30513,31966,47949]
+]) {
+  for (const [pose,price] of [['Hors-sol',above],['Semi-enterrée',semi],['Enterrée',buried]]) {
+    const q = quote({...woodConfig,length,width,pose});
+    assert.equal(q.amount,price); assert.equal(q.startingBase,price); assert.equal(q.options,0);
+    assert.deepEqual(q.extra,[]);
+  }
+  assert.equal(quote({...woodConfig,length,width,pose:'À définir'}).amount,above);
+  for (const pose of ['À définir','Enterrée']) {
+    const q = quote({...concreteConfig,length,width,pose});
+    assert.equal(q.base,concrete); assert.equal(q.amount,concrete);
+    assert.equal(q.assumedPose,pose === 'À définir');
+    assert.match(q.referenceConditions,/1,40 m/);
+    assert.equal(q.label.startsWith('Dès '),pose === 'À définir');
+  }
+}
+assert.equal(quote({...woodConfig,length:'3,5',width:'7,25'}).amount,22630);
+for (const depth of ['', '1,40','1.40',1.4]) assert.equal(quote({...concreteConfig,depth}).amount,31911);
+for (const changes of [{pose:'Hors-sol'},{pose:'Semi-enterrée'},{depth:1.55},{depth:0},{unknown:true},{width:''},
+  {width:0},{width:'abc'},{length:'1e308'},{length:4.8e12,width:4},{terrain:'En pente'},{access:'Étroit'}]) {
+  const q = quote({...concreteConfig,...changes,robot:true});
+  assert.equal(q.base,null); assert.equal(q.amount,null); assert.equal(q.options,1800); assert.equal(q.label,projectPricing.study);
+}
+assert.equal(quote({...woodConfig,depth:1.50}).amount,null);
+for (const c of [woodConfig,concreteConfig]) {
+  const base = quote(c).amount;
+  for (const [changes,delta] of [[{heating:'Pompe à chaleur'},3500],[{robot:true},1800],[{liner:'Grey'},175],
+    [{liner:'Sand'},175],[{treatment:'Pompe doseuse'},1800],[{treatment:'Électrolyseur sel'},1800],
+    [{treatment:'Électrolyseur + régulation pH'},3200],[{serenite:true},0]]) {
+    const q = quote({...c,...changes});
+    assert.equal(q.amount,base+delta); assert.equal(q.options,delta);
+  }
+  for(const cover of ['À discuter','Volet PVC manuel','Volet motorisé polycarbonate','Couverture à barres','Volet immergé']) {
+    const q = quote({...c,cover});
+    assert.equal(q.amount,base); assert.ok(q.extra.some(label=>label.includes('Couverture')));
+  }
+  const q = quote({...c,liner:'Bali',terrace:'Bois',landscape:true,haul:true});
+  assert.equal(q.amount,base); assert.deepEqual(q.extra,['Liner effet pierre de Bali','Terrasse bois','Aménagements','Évacuation des terres']);
+  assert.ok(q.label.includes('sur étude'));
+}
+assert.ok(quote({...concreteConfig,cover:'Bâche à bulles avec enrouleur'}).extra.length);
+const selected = {...concreteConfig,heating:'Pompe à chaleur',treatment:'Électrolyseur + régulation pH',
+  robot:true,liner:'Sand',cover:'Volet PVC manuel',haul:true,landscape:true,terrace:'Bois',serenite:true};
+const priced = quote(selected);
+assert.equal(priced.base,31911); assert.equal(priced.options,8675); assert.equal(priced.amount,40586);
+assert.equal(quote({...selected,material:'Bois'}).amount,29949);
+const lead = {priceVersion:projectPricing.version,configuration:selected,estimationText:priced.label,
+  prenom:'Test',nom:'Piscine',emailClient:'test@example.invalid',codePostal:'1390',tracking};
+const pricedResult = await run({...lead,pack:'Luxe',taille:'Grande',entretienTxt:'Sans robot',configurationDetails:'Ancien résumé'});
+assert.equal(pricedResult.status,200);
+const email = pricedResult.emails[0].text;
+for(const item of [priced.label,'À la carte','6 × 3 m','Pompe à chaleur','Liner sable','Avec robot','Volet PVC manuel','399 €/an','Aménagements']) assert.ok(email.includes(item),item);
+assert.doesNotMatch(email,/Ancien résumé|Sans robot|Pack choisi : Luxe/);
+assert.match(pricedResult.emails[0].subject,/piscine béton/);
+for (const changes of [{estimationText:projectPricing.money(25900)+' TVAC'},{priceVersion:'2026-12-28-bois-beton'},
+  {configuration:{...selected,robot:false}}]) assert.equal((await run({...lead,...changes})).status,409);
+for (const changes of [{width:'Infinity'},{pack:'Confort'},{material:'Inconnue'},{pack:'lc63'},{robot:'false'},{terrace:7}]) {
+  assert.equal((await run({...lead,configuration:{...selected,...changes}})).status,422);
+}
+const underStudy = {...selected,terrain:'En pente'};
+assert.equal((await run({...lead,configuration:underStudy,estimationText:quote(underStudy).label})).status,200);
+assert.equal(quote(projectPricing.lc63).amount,25900);
+console.log('OK prix à la carte identiques navigateur/serveur : pose, structures, options unitaires, suppléments sur étude, offre fixe et e-mail.');
 accepted=false;
 const originalError=console.error;console.error=()=>{};
 const failure=await run(project.capture[0]);console.error=originalError;

@@ -9,15 +9,14 @@
   const submit = el('pool-next'), back = el('pool-back'), status = el('pool-status');
   const mobile = document.querySelector('.mobile-action-bar .btn');
   const routeTitles = { wood: 'Votre piscine bois sur mesure.', concrete: 'Votre piscine béton sur mesure.', lc63: 'Votre offre LC 6.3.' };
-  const labels = {custom:'Sur mesure', bali:'Inspiration Bali', Essentiel:'Essentiel', Confort:'Confort', Luxe:'Luxe'};
-  const liner = {Blue:'Bleu',Grey:'Gris',Sand:'Sable'};
+  const bubbleCover = 'Bâche à bulles avec enrouleur';
   const progress = form.querySelector('.pool-progress');
   const controls = form.querySelector('.pool-controls');
   const customSteps = [1,2,3,4,5], offerSteps = [1,5];
   let route = '', step = 1, furthest = 0, sending = false, delivered = false;
   let activeMaterial = '';
   const materialSettings = {};
-  const materialFields = ['pack','pose','cover','heating','treatment','liner','robot'];
+  const materialFields = ['pose','cover','heating','treatment','liner','robot'];
   function activateMaterial(next) {
     if (next === 'lc63' || next === activeMaterial) return;
     if (activeMaterial) {
@@ -25,13 +24,17 @@
         const input = field(name);
         return [name, input.type === 'checkbox' ? input.checked : input.value];
       }));
-      const saved = materialSettings[next];
-      for (const name of materialFields) {
-        const input = field(name);
-        if (input.type === 'checkbox') input.checked = saved ? saved[name] : input.defaultChecked;
-        else input.value = saved ? saved[name] : input.options[0].value;
-      }
     }
+    const saved = materialSettings[next];
+    for (const name of materialFields) {
+      const input = field(name);
+      if (input.type === 'checkbox') input.checked = saved ? saved[name] : input.defaultChecked;
+      else if (saved) input.value = saved[name];
+      else if (name === 'cover' && next === 'wood') input.value = bubbleCover;
+      else input.value = input.options[0].value;
+    }
+    const coverOption = [...field('cover').options].find(option => option.value === bubbleCover);
+    coverOption.textContent = bubbleCover + (next === 'wood' ? ' · incluse' : ' · sur étude');
     activeMaterial = next;
   }
   function itinerary() { return route === 'lc63' ? offerSteps : customSteps; }
@@ -42,51 +45,32 @@
     v.length = v.unknown ? '' : field('length').value; v.width = v.unknown ? '' : field('width').value;
     v.depth = v.unknown ? '' : field('depth').value;
     v.material = route === 'concrete' ? 'Béton' : 'Bois';
-    v.pack = route === 'wood' ? field('pack').value : 'custom';
+    v.pack = 'custom';
     return v;
-  }
-  function preset(pack) {
-    field('pack').value = pack;
-    if (pack === 'custom') return;
-    field('cover').value = Q.covers[pack] || 'À discuter';
-    field('heating').value = pack === 'Essentiel' ? 'Sans chauffage' : 'Pompe à chaleur';
-    field('treatment').value = pack === 'Luxe' ? 'Pompe doseuse' : 'Traitement manuel';
-    field('robot').checked = pack === 'Luxe';
-    field('liner').value = pack === 'bali' ? '' : 'Blue';
-  }
-  function compact() {
-    size(5,3.2);
-    if (route !== 'wood') return;
-    if (field('pose').value === 'À définir') field('pose').value = 'Hors-sol';
-    preset('Essentiel');
   }
   function size(length,width) {
     field('unknown').checked = false; field('length').value = length; field('width').value = width;
     field('length').setCustomValidity(''); field('width').setCustomValidity('');
   }
-  function packLabel(c,q) {
-    if (q.amount === null && c.pack !== 'custom' && c.pack !== 'bali') return 'Sur mesure';
-    if (c.pack === 'bali' && (c.material !== 'Bois' || Number(c.length) !== 6 || Number(c.width) !== 3)) return 'Sur mesure';
-    return labels[c.pack];
-  }
   function rows(c, q) {
     if (c.pack === 'lc63') return [['Piscine bois', 'LC 6.3 · 6 × 3 m'], ['Offre en conditions standards', q.label], ['Inclus', Q.lc63Inclusions]];
-    const dims = c.unknown || !c.length ? 'À définir ensemble' : c.length + ' × ' + c.width + ' m' + (c.depth ? ' · profondeur ' + c.depth + ' m' : '');
+    const dims = q.size ? q.size + (c.depth ? ' · profondeur ' + String(c.depth).replace('.', ',') + ' m' : '') : 'À définir ensemble';
     const lines = [
-      ['Piscine', c.material + ' · ' + packLabel(c,q) + ' · ' + dims],
+      ['Piscine', c.material + ' · ' + dims],
       ['Terrain', [c.pose,c.terrain,'Accès : '+c.access].filter(Boolean).join(' · ')],
-      ['Équipements', [c.cover,c.heating,c.treatment,liner[c.liner] ? 'Liner '+liner[c.liner] : 'Liner à définir',c.robot ? 'Avec robot' : ''].filter(Boolean).join(' · ')],
+      ['Équipements', [c.cover === 'À discuter' ? 'Couverture à discuter' : c.cover,c.heating === 'À étudier' ? 'Chauffage à étudier' : c.heating,c.treatment === 'À étudier' ? 'Traitement à étudier' : c.treatment,Q.linerNames[c.liner] || 'Liner à définir',c.robot ? 'Avec robot' : ''].filter(Boolean).join(' · ')],
       ['Abords', [c.terrace === 'Aucune' ? 'Sans terrasse' : 'Terrasse : '+c.terrace,c.landscape ? 'Aménagements souhaités' : '',c.haul ? 'Évacuation demandée' : ''].filter(Boolean).join(' · ')],
       ['Budget et calendrier', c.budget + ' · ' + c.timing]
     ];
     if (q.amount !== null) {
-      lines.push(['Base TVAC',Q.money(q.base)]);
-      if (q.pose) lines.push(['Adaptation de pose',Q.money(q.pose)]);
-      if (q.options) lines.push(['Options chiffrées',Q.money(q.options)]);
+      lines.push(['Bassin posé TVAC',Q.money(q.base)]);
+      lines.push(['Conditions de l’estimation',q.referenceConditions]);
     }
+    for (const [option, price] of q.pricedOptions) lines.push([option, '+' + Q.money(price)]);
     lines.push(['Estimation',q.label]);
+    if (Q.depthNeedsStudy(c)) lines.push(['Profondeur souhaitée','À chiffrer sur étude']);
     if (q.extra.length) lines.push(['À chiffrer',q.extra.join(', ')]);
-    if (c.serenite || c.pack === 'Luxe') lines.push(['Suivi annuel',c.pack === 'Luxe' ? 'Inclus selon conditions du pack Luxe' : 'Sérénité · 399 €/an en option']);
+    if (c.serenite) lines.push(['Suivi annuel','Sérénité · 399 €/an en supplément']);
     return lines;
   }
   function render() {
@@ -97,18 +81,26 @@
       input.required = !input.disabled && name !== 'depth';
       if (input.disabled) input.setCustomValidity('');
     }
-    const base = !route || (route === 'wood' && !c.length && !c.width && !c.unknown);
-    el('pool-side-kicker').textContent = base ? 'Votre point de départ' : 'Votre projet';
-    el('pool-side-price').textContent = base ? 'Piscine à partir de 17 900 € TVAC*' : q.label;
-    const desc = route === 'lc63' ? 'Offre LC 6.3 · Piscine bois 6 × 3 m, en conditions standards de chantier.' :
-      base || (c.pack === 'Essentiel' && q.amount !== null) ? '*Référence à 17 900 € TVAC : Compacte bois 5 × 3,2 m hors-sol, pack Essentiel, liner bleu. PAC, robot et abords exclus de la base.' :
-      q.amount !== null ? 'Estimation selon le format, la pose et les options sélectionnées.' : 'Nous étudierons vos dimensions, les équipements et l’accès à votre terrain.';
-    el('pool-side-detail').textContent = desc + (q.extra.length ? ' À chiffrer : ' + q.extra.join(', ') + '.' : '');
-    el('pool-inclusions').textContent = Q.covers[c.pack] ? 'Couverture du pack : ' + Q.covers[c.pack] + '.' : 'Indiquez les équipements que vous souhaitez faire étudier.';
-    const wood = route === 'wood';
-    el('pool-wood-packs').hidden = !wood;
-    field('pack').disabled = !wood;
-    form.querySelector('[data-reference]').textContent = wood ? 'Compacte 5 × 3,2 m' : '5 × 3,2 m';
+    const initial = !route || (route === 'wood' && !c.length && !c.width && !c.unknown);
+    let kicker = 'Votre projet', price = q.label;
+    let desc = 'Nous étudierons vos dimensions, les équipements et l’accès à votre terrain.';
+    if (initial) {
+      kicker = 'Votre point de départ';
+      price = Q.startingPrice;
+      desc = 'Prix de référence pour une piscine bois de 5 × 3 m. ' + Q.referenceConditions;
+    } else if (route === 'concrete' && step === 2 && !q.size && !c.unknown) {
+      price = 'Indiquez vos dimensions';
+      desc = 'La longueur et la largeur permettent d’estimer votre bassin béton enterré.';
+    } else if (route === 'lc63') {
+      desc = 'Offre LC 6.3 · Piscine bois 6 × 3 m, en conditions standards de chantier.';
+    } else if (q.amount !== null) {
+      kicker = 'Votre estimation · ' + q.size;
+      desc = q.referenceConditions;
+    }
+    if (Q.depthNeedsStudy(c)) desc += ' La profondeur souhaitée sera chiffrée sur étude.';
+    el('pool-side-kicker').textContent = kicker;
+    el('pool-side-price').textContent = price;
+    el('pool-side-detail').textContent = desc + (step >= 4 && q.extra.length ? ' À chiffrer : ' + q.extra.join(', ') + '.' : '');
     if (step === 5) {
       const recap = el('pool-recap');
       recap.hidden = route === 'lc63';
@@ -183,8 +175,7 @@
     if (e.target.setCustomValidity) e.target.setCustomValidity('');
     if (step !== 5) render();
   });
-  form.addEventListener('change',e=>{
-    if (e.target.name === 'pack') preset(e.target.value);
+  form.addEventListener('change',()=>{
     if (step !== 5) render();
   });
   form.addEventListener('click',e=>{
@@ -194,7 +185,6 @@
     if (b.dataset.goto) {advance(Number(b.dataset.goto)); return;}
     if (b === back) {navigate(itinerary()[itinerary().indexOf(step)-1]); return;}
     if (b.dataset.size) size(...b.dataset.size.split(','));
-    if (b.hasAttribute('data-reference')) compact();
     if (b !== submit) render();
   });
   function project(c,q) {
@@ -211,7 +201,7 @@
     const poolType = c.material === 'Béton' ? 'concrete' : c.material === 'Bois' ? 'wood' : 'undecided';
     return {source:'configurateur-piscine',projet:'Piscine',poolType,priceVersion:Q.version,configuration,
       prenom:c.first.trim(),nom:c.last.trim(),emailClient:c.email.trim(),tel:c.phone.trim(),codePostal:c.postal,terrain:c.terrain+' · accès '+c.access,
-      typeProjet:c.material,pack:packLabel(c,q),taille:q.size || (c.length && c.width ? c.length+' × '+c.width+' m' : 'À définir'),
+      typeProjet:c.material,pack:'À la carte',taille:q.size || 'À définir',
       length:c.length,width:c.width,pose:c.pose, chauffageTxt:'Chauffage : '+c.heating,traitementTxt:'Traitement : '+c.treatment,
       couvertureTxt:'Couverture : '+c.cover,entretienTxt:c.robot ? 'Avec robot' : 'Sans robot',plageMateriau:c.terrace,
       budgetText:'Budget envisagé : '+c.budget,delaiTxt:'Délai souhaité : '+c.timing,evacChoice:c.haul?'Oui':'Non',
@@ -259,10 +249,14 @@
     if (!initial && !knownIntents.includes(hash) && (hash || !knownIntents.includes(previousHash))) return;
     const intent = knownIntents.includes(hash) ? hash : (query.get('projet') === 'offre-6x3' ? 'lc-6-3' : '');
     if (intent === 'compacte' || intent === 'bali') activateMaterial('wood');
-    if (intent === 'compacte') {route='wood'; compact();}
+    if (intent === 'compacte') {
+      size(5,3);
+      field('pose').value = 'Hors-sol';
+    }
     if (intent === 'bali') {
-      if (!field('pack').querySelector('[value="bali"]')) field('pack').add(new Option('Inspiration Bali','bali'));
-      size(6,3); preset('bali');
+      size(6,3);
+      field('liner').value = 'Bali';
+      field('landscape').checked = true;
     }
     if (intent === '4x2' || intent === '8x4') size(...intent.split('x'));
     if (query.get('serenite') === '1') field('serenite').checked = true;

@@ -17,6 +17,31 @@ function fixedOfferLead(body) {
   };
 }
 
+function selectedProject(body, c, quote) {
+  const details = [
+    'Dimensions : ' + (quote.size || 'À définir') + (c.depth ? ' · profondeur ' + c.depth + ' m' : ''),
+    'Implantation : ' + (c.pose || 'À définir'),
+    quote.referenceConditions,
+    quote.base !== null ? 'Bassin posé : ' + projectPricing.money(quote.base) + ' TVAC' : '',
+    ...quote.pricedOptions.map(([label, amount]) => label + ' : +' + projectPricing.money(amount) + ' TVAC'),
+    'Liner : ' + (projectPricing.linerNames[c.liner] || 'À définir'),
+    quote.extra.length ? 'À chiffrer sur étude : ' + quote.extra.join(', ') : '',
+    c.landscape ? 'Aménagements autour du bassin souhaités' : '',
+    c.serenite ? 'Suivi annuel Sérénité : 399 €/an en option, hors montant du chantier' : ''
+  ];
+  return {
+    ...body, source:'configurateur-piscine', projet:'Piscine', typeProjet:c.material,
+    poolType:c.material === 'Béton' ? 'concrete' : 'wood', pack:'À la carte',
+    taille:quote.size || 'À définir', length:c.unknown ? '' : projectPricing.metres(c.length),
+    width:c.unknown ? '' : projectPricing.metres(c.width), pose:c.pose || 'À définir',
+    terrain:(c.terrain || 'À étudier') + ' · accès ' + (c.access || 'À vérifier'),
+    chauffageTxt:'Chauffage : ' + (c.heating || 'À étudier'), traitementTxt:'Traitement : ' + (c.treatment || 'À étudier'),
+    couvertureTxt:'Couverture : ' + (c.cover || 'À discuter'), entretienTxt:c.robot ? 'Avec robot' : 'Sans robot',
+    evacChoice:c.haul ? 'Oui' : 'Non', plageMateriau:c.terrace || 'Aucune',
+    configurationDetails:details.filter(Boolean).join('\n')
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -45,11 +70,17 @@ export default async function handler(req, res) {
     if (body.priceVersion || body.configuration && body.configuration.material) {
       if (body.priceVersion !== projectPricing.version || !body.configuration) return res.status(409).json({ok:false, code:"price_version"});
       const c = body.configuration;
-      if (!body.prenom?.trim() || !body.nom?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.emailClient || "") || !/^\d{4}$/.test(body.codePostal || "") || !c.unknown && !(Number(c.length) > 0 && Number(c.width) > 0)) {
+      const badCheckbox = ['robot','unknown','haul','landscape','serenite'].some(k => c[k] !== undefined && typeof c[k] !== 'boolean');
+      const badChoice = ['cover','heating','treatment','liner','terrace','pose','terrain','access'].some(k => c[k] !== undefined && typeof c[k] !== 'string');
+      if (body.offerId !== 'lc63' && (!['Bois','Béton'].includes(c.material) || c.pack && c.pack !== 'custom' || badCheckbox || badChoice)) {
+        return res.status(422).json({ok:false, error:"Choix de piscine invalide."});
+      }
+      if (!body.prenom?.trim() || !body.nom?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.emailClient || "") || !/^\d{4}$/.test(body.codePostal || "") || !c.unknown && !(projectPricing.metres(c.length) && projectPricing.metres(c.width))) {
         return res.status(422).json({ok:false, error:"Coordonnées ou dimensions incomplètes."});
       }
       const authoritative = projectPricing.quote(c);
       if (body.estimationText !== authoritative.label) return res.status(409).json({ok:false, code:"price_version"});
+      if (body.offerId !== 'lc63') body = selectedProject(body, c, authoritative);
       body.estimationText = authoritative.label; body.estimateAmount = authoritative.amount;
     } else if (body.taille === "Compacte" && body.pack === "Essentiel") {
       return res.status(409).json({ok:false, code:"price_version"});

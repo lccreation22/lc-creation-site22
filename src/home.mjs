@@ -79,7 +79,7 @@ export default function createHome(A) {
       <article><h3>La piscine en bois</h3><p>Une structure rapide à monter, qui peut rester hors-sol ou s’enterrer selon le modèle. Les parties visibles s’habillent de bois ou de pierre.</p><a class="link-arrow" href="piscines.html#bois-premium">Découvrir la piscine bois <span aria-hidden="true">↗</span></a></article>
       <article><h3>La piscine en béton</h3><p>Un bassin dont vous choisissez les dimensions, la profondeur et l’accès à l’eau, de l’escalier d’angle à la banquette sur toute la largeur.</p><a class="link-arrow" href="piscine-beton.html">Découvrir la piscine béton <span aria-hidden="true">↗</span></a></article>
     </div>
-    <div class="other-formats" id="serenite"><a href="piscines.html#nos-piscines">Comparer les deux structures <span aria-hidden="true">↗</span></a><a href="serenite-garanties.html">Garanties et Pack Sérénité <span aria-hidden="true">↗</span></a></div>
+    <div class="other-formats" id="serenite"><a href="piscines.html#nos-piscines">Comparer les deux structures <span aria-hidden="true">↗</span></a><a href="serenite-garanties.html">Garanties et suivi Sérénité <span aria-hidden="true">↗</span></a></div>
   </div>
 </section>
 
