@@ -303,7 +303,55 @@ img[src$="/finitions-detail-lc-creation.webp"]{object-position:50% 60%}
   color: #c3cedc;
   scroll-margin-top: 7rem;
 }
-.pool-hero-action-visible .mobile-action-bar { display: none; }
+.intro-in-view .mobile-action-bar { display: none; }
+
+@media (max-width: 800px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse) {
+  .lc-realisations-hero { padding: 0; }
+  .lc-realisations-hero .lc-page-hero-grid {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  .lc-realisations-hero .lc-page-hero-grid::after,
+  .lc-realisations-hero .lc-actions { display: none; }
+  .lc-realisations-hero .lc-page-visual {
+    position: static;
+    order: -1;
+    z-index: auto;
+    height: auto;
+  }
+  .lc-realisations-hero .lc-page-visual img {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 88px);
+    object-fit: contain;
+    border-radius: 0;
+  }
+  .lc-realisations-hero .lc-page-visual .caption {
+    position: static;
+    max-width: none;
+    margin: .55rem var(--gutter) 0;
+    font-size: .73rem;
+    text-align: left;
+    text-shadow: none;
+  }
+  .lc-realisations-hero .lc-page-hero-copy {
+    max-width: none;
+    padding: 1.4rem var(--gutter) 1.8rem;
+  }
+  .lc-realisations-hero .lc-page-hero-copy .eyebrow { margin: 0; }
+  .lc-realisations-hero .lc-page-hero-copy h1 {
+    max-width: none;
+    margin: .55rem 0;
+    font-size: clamp(2rem, 7.5vw, 3rem);
+    text-wrap: balance;
+  }
+  .lc-realisations-hero h1 br { display: none; }
+  .lc-realisations-hero .lc-page-hero-copy .intro { margin: 0; }
+}
 @media (max-width: 800px) {
   .lc-piscines-hero .lc-page-hero-grid {
     align-items: flex-end;
