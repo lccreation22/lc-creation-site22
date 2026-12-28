@@ -2,7 +2,7 @@
   'use strict';
   const menu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('navigation');
-  const mobileBarTrigger = document.querySelector('.lc-piscines-hero .btn-primary, .lc-realisations-hero');
+  const mobileBarTrigger = document.querySelector('.company-intro, .lc-piscines-hero .btn-primary, .lc-realisations-hero');
   if (mobileBarTrigger && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
       document.body.classList.toggle('intro-in-view', entry.isIntersecting || entry.boundingClientRect.top >= 0);

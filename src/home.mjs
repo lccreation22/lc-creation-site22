@@ -1,27 +1,93 @@
-import {headline,startingPrice,conditions,offerStrip} from './pool-offer.mjs';
-import {closeSection} from './layout.mjs';
+import {startingPrice, conditions} from './pool-offer.mjs';
 
 export default function createHome(A) {
- const steps = [A.steps[0], A.steps[3], A.steps[6]];
- return {
- title: 'Piscines sur mesure et aménagements extérieurs à Grez-Doiceau',
- description: startingPrice + '. Piscines bois et béton, terrasses et jardins. Offre LC 6.3 à 25 900 € TVAC.',
- body: `<section class="home-hero"><div class="hero-grid"><figure class="hero-visual"><img src="${A.pool}"${A.poolSrcset ? ` srcset="${A.poolSrcset}" sizes="100vw"` : ''} alt="Réalisation LC Création : eau turquoise, margelles bois et volet hors-sol." width="1600" height="1200" fetchpriority="high"><figcaption>Réalisation LC Création · Équipements et finitions selon le projet.</figcaption></figure><div class="hero-copy"><p class="eyebrow">LC Création · Piscines & extérieurs</p><h1 class="pool-hero-title">${headline}</h1><p class="hero-description">Piscines bois et béton. Dimensions, équipements et aménagements étudiés pour votre projet.</p><p class="hero-price pool-hero-price">${startingPrice}*</p><div class="hero-actions"><a class="btn btn-primary btn-large" href="configurateur-piscine.html">CONFIGURER MA PISCINE ↗</a><a class="btn btn-light" href="amenagements.html">Nos aménagements ↗</a></div><p class="hero-conditions pool-terms">*${conditions}</p></div></div><div class="hero-bottom"><span>Grez-Doiceau · Brabant wallon</span><a href="#projet-complet">Piscine. Terrasse. Jardin. <span aria-hidden="true">↓</span></a></div></section>
+  return {
+    title: 'Aménagement extérieur complet à Grez-Doiceau',
+    description: 'LC Création SRL aménage votre extérieur de A à Z à Grez-Doiceau et en Brabant wallon. Piscines, terrasses, allées, plantations et pelouses avec un seul interlocuteur.',
+    body: `
+<section class="company-intro" aria-labelledby="titre-accueil">
+  <div class="container company-intro-grid">
+    <div class="company-intro-copy">
+      <p class="eyebrow">LC Création · Grez-Doiceau</p>
+      <h1 id="titre-accueil">Votre extérieur,<br>de A à Z.</h1>
+      <p class="intro">Piscine, terrasse, allées, plantations et pelouse. Notre équipe conçoit et réalise votre aménagement extérieur en Brabant wallon.</p>
+      <a class="btn btn-primary company-contact" href="contact.html">Parler de mon projet <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="company-intro-photo">
+      <img src="${A.homeGarden}" alt="Cour aménagée à Nivelles avec une terrasse, un accès pavé et des massifs plantés devant la maison." width="1600" height="1200" fetchpriority="high">
+      <figcaption class="caption">Nivelles · Terrasse, pavage et plantations.</figcaption>
+    </figure>
+  </div>
+</section>
 
-${offerStrip}
-<section class="confidence-strip" aria-label="Les engagements LC Création"><div class="container"><div><span class="confidence-number">10 ans</span><p>Garantie fabricant<br><strong>structure bois Aqua Pins</strong></p></div><div><span class="confidence-icon" aria-hidden="true">✓</span><p>Premier contrôle<br><strong>Sérénité offert avec LC 6.3</strong></p></div><div><span class="confidence-icon" aria-hidden="true">↗</span><p>De l’implantation aux finitions<br><strong>un seul interlocuteur</strong></p></div><a href="serenite-garanties.html" class="confidence-link">Garanties & suivi <span aria-hidden="true">→</span></a></div></section>
+<section class="section section-cream" id="projet-complet">
+  <div class="container">
+    <div class="section-heading split-heading company-presentation">
+      <div>
+        <p class="eyebrow">L’entreprise</p>
+        <h2>Un seul interlocuteur,<br>du terrain aux finitions.</h2>
+      </div>
+      <div>
+        <p class="intro">Basée à Grez-Doiceau, LC Création SRL est spécialisée dans l’aménagement complet des extérieurs. Cédric Lecocq et son équipe vous accompagnent, avec ou sans projet de piscine.</p>
+        <p>Dès la visite, nous regardons comment sortir de la maison sur la terrasse, rejoindre le jardin et profiter des espaces plantés. Ces choix guident l’implantation, les niveaux et l’ordre des travaux.</p>
+      </div>
+    </div>
+    <div class="company-services">
+      <a href="piscines.html">
+        <img src="${A.realisationsSoir}" srcset="${A.realisationsSoirSrcset}" sizes="(max-width: 700px) 100vw, 33vw" alt="Piscine éclairée, parement en pierre et marches en bois." width="1600" height="1200" loading="lazy">
+        <h3>Piscines <span aria-hidden="true">↗</span></h3>
+        <p>Bassins en bois ou en béton, équipements et intégration dans le jardin.</p>
+      </a>
+      <a href="amenagements.html#terrasse-deux-niveaux">
+        <img src="${A.terrasseNiveaux}" alt="Terrasse en dalles aspect bois avec marches entre les deux niveaux." width="${A.terrasseNiveauxWidth}" height="${A.terrasseNiveauxHeight}" loading="lazy">
+        <h3>Terrasses et allées <span aria-hidden="true">↗</span></h3>
+        <p>Terrasses, escaliers et accès pavés pour relier la maison aux différents espaces.</p>
+      </a>
+      <a href="amenagements.html#allee-plantee">
+        <img src="${A.alleeGraminees}" alt="Pelouse et massif de graminées de part et d’autre d’une allée pavée." width="${A.alleeGramineesWidth}" height="${A.alleeGramineesHeight}" loading="lazy">
+        <h3>Plantations et pelouses <span aria-hidden="true">↗</span></h3>
+        <p>Préparation du sol, création de pelouses et plantation de massifs adaptés au terrain.</p>
+      </a>
+    </div>
+  </div>
+</section>
 
-<section class="section complete-home" id="projet-complet"><div class="container"><div class="section-heading split-heading"><div><p class="eyebrow">Bien plus qu’un bassin</p><h2>Votre piscine.<br>Votre jardin.<br><em>Un seul projet.</em></h2></div><div><p class="intro">Nous nous occupons de l’ensemble.</p><p>Implantation, terrassement, piscine, terrasse, accès et plantations : chaque partie de votre extérieur est pensée avec les autres.</p><a href="amenagements.html" class="link-arrow">Découvrir nos aménagements <span aria-hidden="true">↗</span></a></div></div><figure class="project-panorama"><img src="${A.poolPanorama}" alt="Piscine LC Création avec parement pierre, margelles bois et terrasse intégrée." width="1470" height="430" loading="lazy"><figcaption>Le bassin et ses abords, dans une même réalisation.</figcaption></figure><div class="project-scope"><span>Piscine & équipements</span><span>Terrasse & margelles</span><span>Accès & niveaux</span><span>Aménagement paysager</span></div><a class="btn btn-primary" href="configurateur-piscine.html?scope=complete">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a></div></section>
+<section class="section" id="methode">
+  <div class="container">
+    <div class="section-heading split-heading">
+      <div><p class="eyebrow">Notre façon de travailler</p><h2>Comment se déroule<br>votre chantier&nbsp;?</h2></div>
+      <div><p class="intro">Vous pouvez nous confier tout le jardin ou avancer par étapes. Nous définissons ensemble les travaux à réaliser et ceux à prévoir pour la suite.</p>
+      <a class="link-arrow" href="realisations.html">Voir nos réalisations <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <ol class="company-method">
+      <li><h3>La visite du terrain</h3><p>Nous échangeons sur vos envies et votre budget, puis examinons les accès, les pentes et les éléments existants à conserver.</p></li>
+      <li><h3>Le projet et le devis</h3><p>Nous précisons l’implantation, les matériaux et les postes compris dans le devis. Vous savez ce qui sera réalisé à chaque étape.</p></li>
+      <li><h3>La réalisation</h3><p>Nous préparons le terrain et les supports avant de poser les ouvrages. Les plantations, la pelouse et les finitions viennent compléter l’ensemble.</p></li>
+    </ol>
+  </div>
+</section>
 
-<section class="section collection-home section-cream"><div class="container"><div class="section-heading split-heading"><div><p class="eyebrow">La collection LC Création</p><h2>À chaque jardin,<br>sa piscine.</h2></div><p class="intro">Une offre équipée, une ambiance paysagère ou un bassin sur mesure. Choisissez votre point de départ.</p></div><div class="luxury-collection"><article><span class="collection-index">01 / Bois premium</span><h3>LC 6.3</h3><p>6 × 3 m. Volet PVC manuel et pompe à chaleur inclus.</p><p class="collection-price">25 900 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bois-25900.html">Découvrir LC 6.3 <span aria-hidden="true">↗</span></a></article><article><span class="collection-index">02 / Piscine & paysage</span><h3>Bali</h3><p>Une piscine et son ambiance végétale, étudiées ensemble.</p><p class="collection-price"><small>À partir de</small> 29 990 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bali.html">Explorer Bali <span aria-hidden="true">↗</span></a></article><article><span class="collection-index">03 / Étude personnalisée</span><h3>Béton</h3><p>Vos dimensions, votre implantation et vos finitions.</p><p class="collection-price">Sur mesure</p><a class="link-arrow" href="piscine-beton.html">Imaginer mon bassin <span aria-hidden="true">↗</span></a></article></div><div class="other-formats"><span>Vous avez d’autres dimensions en tête ?</span><a href="configurateur-piscine.html">CONFIGURER MA PISCINE <span aria-hidden="true">→</span></a></div></div></section>
+<section class="section section-cream collection-home" id="piscines">
+  <div class="container">
+    <div class="section-heading split-heading">
+      <div><p class="eyebrow">Nos piscines</p><h2>Une piscine pour<br>votre jardin.</h2></div>
+      <div><p class="intro">${startingPrice}<sup>*</sup></p>
+      <a class="btn btn-primary" href="configurateur-piscine.html">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a>
+      <p class="caption">* ${conditions}</p></div>
+    </div>
+    <div class="luxury-collection">
+      <article><span class="collection-index">Piscine bois équipée</span><h3>LC 6.3</h3><p>6 × 3 m. Terrassement standard, dalle, pose et mise en service. Volet PVC manuel et pompe à chaleur inclus.</p><p class="collection-price">25 900 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bois-25900.html">Découvrir la LC 6.3 <span aria-hidden="true">↗</span></a></article>
+      <article><span class="collection-index">Piscine et paysage</span><h3>Bali</h3><p>Un bassin et ses plantations, étudiés ensemble.</p><p class="collection-price"><small>À partir de</small> 29 990 € <small>TVAC</small></p><a class="link-arrow" href="piscine-bali.html">Découvrir Bali <span aria-hidden="true">↗</span></a></article>
+      <article><span class="collection-index">Étude personnalisée</span><h3>Béton</h3><p>Dimensions, escalier et finitions définis selon votre terrain.</p><p class="collection-price">Sur mesure</p><a class="link-arrow" href="piscine-beton.html">Découvrir les piscines béton <span aria-hidden="true">↗</span></a></article>
+    </div>
+    <div class="other-formats" id="serenite"><span>Premier contrôle offert avec la LC 6.3. Retrouvez le suivi annuel et les conditions de garantie de votre piscine.</span><a href="serenite-garanties.html">Garanties et Pack Sérénité <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
 
-<section class="section evening-home"><div class="container"><div class="immersive-story"><img src="${A.poolEvening}"${A.poolEveningSrcset ? ` srcset="${A.poolEveningSrcset}" sizes="100vw"` : ''} alt="La même piscine LC Création à la tombée du jour, avec sa terrasse et son parement pierre éclairés." width="1600" height="1028" loading="lazy"><div class="immersive-copy"><p class="eyebrow">L’extérieur se vit aussi le soir</p><h2>Prolonger<br>les beaux moments.</h2><p>Le bois, la pierre, la lumière.<br>Un lieu à vivre, jusque dans les détails.</p><a class="btn btn-light" href="realisations.html#projets">Découvrir cette réalisation <span aria-hidden="true">↗</span></a></div><p class="immersive-caption">Réalisation LC Création. Habillage, éclairage et aménagements selon le projet.</p></div></div></section>
-
-<section class="section detail-home"><div class="container split"><figure class="image-frame"><img src="${A.stepDetail}"${A.stepDetailSrcset ? ` srcset="${A.stepDetailSrcset}" sizes="(max-width:800px) 100vw, 55vw"` : ''} alt="L’escalier d’angle intégré dans le bassin et les margelles bois d’une piscine LC Création." width="1600" height="1200" loading="lazy"><figcaption class="caption">L’accès au bassin, intégré à sa structure.</figcaption></figure><div><p class="eyebrow">La signature LC Création</p><h2>Le confort<br>se dessine<br>dans les détails.</h2><p class="intro">Un escalier intégré. Une margelle soignée. Des finitions pensées pour l’usage.</p><p>Nous étudions l’accès à l’eau, les équipements et le raccord avec la terrasse dans un même projet.</p><a class="link-arrow" href="piscine-bois-25900.html#inclus">Tout ce qui compose LC 6.3 <span aria-hidden="true">↗</span></a></div></div></section>
-
-<section class="section section-cream serenity-home" id="serenite"><div class="container"><div class="split"><div><p class="eyebrow">Garanties & accompagnement</p><h2>Le plaisir dure.<br>Le suivi aussi.</h2><p class="intro">Savoir sur qui compter, après la première baignade.</p><div class="guarantee-line"><span>10<span>ans</span></span><div><h3>Structure bois Aqua Pins</h3><p>Garantie du fabricant, selon ses conditions de pose et d’entretien. Les équipements ont leurs propres garanties.</p><a href="serenite-garanties.html#garanties" class="link-arrow">Comprendre les garanties <span aria-hidden="true">→</span></a></div></div></div><article class="serenity-panel"><p class="eyebrow">Votre suivi annuel · En option</p><h3>Pack Sérénité.</h3><p>Contrôle planifié, réglages et conseils pour profiter de votre installation.</p><p class="serenity-price">399 € <span>/ an</span></p><p class="serenity-note">Inclus dans le pack Luxe selon l’offre retenue.</p><div class="included-control"><strong>Premier contrôle offert avec LC 6.3.</strong><p>Ce contrôle est distinct du Pack Sérénité annuel optionnel.</p></div><a href="configurateur-piscine.html?serenite=1" class="btn btn-primary">Prévoir Sérénité dans mon projet <span aria-hidden="true">↗</span></a><a href="serenite-garanties.html#pack-serenite" class="link-arrow">Découvrir le suivi <span aria-hidden="true">→</span></a></article></div></div></section>
-
-<section class="section" id="methode"><div class="container"><div class="section-heading split-heading"><div><p class="eyebrow">Le savoir-faire, en images</p><h2>De votre terrain<br>à votre piscine.</h2></div><div><p>La préparation, la construction et les finitions : découvrez les étapes de nos chantiers.</p><a href="piscines.html#etapes" class="link-arrow">Voir les 7 étapes du chantier <span aria-hidden="true">↗</span></a></div></div><div class="home-steps">${steps.map((s,i)=>`<article><a href="piscines.html#etapes"><div class="step-image"><img src="${s.image}" alt="${s.alt}" width="800" height="1000" loading="lazy"><span>0${[1,4,7][i]}</span></div><h3>${s.title}</h3></a></article>`).join('')}</div><p class="caption">Photographies de plusieurs interventions LC Création.</p><div class="review-invite"><div><p class="eyebrow">La confiance, chantier après chantier</p><h3>Le regard de nos clients.</h3></div><a class="btn btn-outline" href="https://www.google.com/maps?cid=13558427197998517110" target="_blank" rel="noopener">Lire les avis sur Google <span aria-hidden="true">↗</span></a></div></div></section>
-${closeSection()}`
- };
+<section class="section section-dark"><div class="container closing-grid">
+  <div><p class="eyebrow">Votre projet en Brabant wallon</p><h2>Parlons de votre terrain.</h2><p>Indiquez-nous votre commune, les travaux envisagés et, si vous en avez, quelques photos de votre extérieur.</p>
+  <a class="link-arrow" href="https://www.google.com/maps?cid=13558427197998517110" target="_blank" rel="noopener">Lire les avis de nos clients <span aria-hidden="true">↗</span></a></div>
+  <a class="btn btn-primary company-contact" href="contact.html">Contacter LC Création <span aria-hidden="true">↗</span></a>
+</div></section>`
+  };
 }

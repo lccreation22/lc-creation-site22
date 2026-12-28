@@ -2,14 +2,15 @@ export const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, c =>
 
 export function renderPage({file, title, description, body, mainClass = '', css = [], scripts = [], assets, production = false, noindex = false}) {
   const links = [
-    ['piscines.html', 'Piscines'], ['amenagements.html', 'Aménagements'],
+    ['index.html', 'Accueil'], ['piscines.html', 'Piscines'], ['amenagements.html', 'Aménagements'],
     ['realisations.html', 'Réalisations'], ['serenite-garanties.html', 'Garanties & suivi'], ['contact.html', 'Contact']
   ];
   const nav = links.map(([href, label]) => `<a href="${href}"${file === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const base = 'https://www.lc-creation.be/';
-  const general = ['index.html','piscines.html','configurateur-piscine.html'].includes(file);
-  const share = general ? assets.poolDay : assets.pool;
-  const ogHeight = general ? assets.poolDayHeight : 1200;
+  const isHome = file === 'index.html';
+  const poolPage = ['piscines.html','configurateur-piscine.html'].includes(file);
+  const share = isHome ? assets.homeGarden : poolPage ? assets.poolDay : assets.pool;
+  const ogHeight = poolPage ? assets.poolDayHeight : 1200;
   const intent = {'piscine-bois-25900.html':'#lc-6-3','piscine-beton.html':'#beton','piscine-bali.html':'#bali'}[file] || '';
   const entry = file === 'configurateur-piscine.html' ? '#pool-form' : 'configurateur-piscine.html' + intent;
   const canonical = base + (file === 'index.html' ? '' : file);
@@ -29,7 +30,7 @@ ${production ? `<script type="application/ld+json">${JSON.stringify(schema)}</sc
 <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="LC Création — Accueil"><img src="${assets.logo}" width="1200" height="486" alt="LC Création — Piscines & aménagements extérieurs"></a><nav class="site-nav" id="navigation" aria-label="Navigation principale">${nav}<a class="btn btn-primary nav-mobile-cta" href="${entry}">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a></nav><a class="btn btn-primary header-cta" href="${entry}">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a><button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false"><span class="menu-label">Menu</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button></div></header>
 <main id="contenu"${mainClass ? ` class="${mainClass}"` : ''}>${body}</main>
 <footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand"><a href="index.html"><img src="${assets.logo}" width="1200" height="486" alt="LC Création SRL"></a><p>Votre piscine. Votre extérieur.<br>Un seul interlocuteur.</p><span>Grez-Doiceau · Brabant wallon</span></div><div><h2>Votre projet</h2><a href="piscine-bois-25900.html">LC 6.3 — 25 900 € TVAC</a><a href="piscine-bali.html">La collection Bali</a><a href="piscine-beton.html">Piscine béton sur mesure</a><a href="amenagements.html">Aménagements extérieurs</a><a href="${entry}">CONFIGURER MA PISCINE</a></div><div><h2>Notre savoir-faire</h2><a href="realisations.html">Nos réalisations</a><a href="piscines.html#etapes">Le chantier en images</a><a href="serenite-garanties.html">Garanties & Pack Sérénité</a><a href="https://www.google.com/maps?cid=13558427197998517110" target="_blank" rel="noopener">Nos avis Google ↗</a></div><div class="footer-contact"><h2>Parlons de votre terrain</h2><a class="footer-phone" href="tel:+32474693800">0474 / 69 38 00</a><a href="mailto:lecocqcedric@outlook.be">lecocqcedric@outlook.be</a><p>Piscine, terrasse ou jardin complet :<br>présentez-nous votre projet.</p><a href="contact.html" class="link-arrow">Nous contacter <span aria-hidden="true">↗</span></a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} LC Création SRL</span><span>Piscines & aménagements extérieurs</span><a href="politique-confidentialite.html">Confidentialité</a></div></div></footer>
-<div class="mobile-action-bar"><a href="tel:+32474693800" aria-label="Appeler LC Création"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg><span>Appeler</span></a><a class="btn btn-primary" href="${entry}">CONFIGURER MA PISCINE <span aria-hidden="true">↗</span></a></div>
+<div class="mobile-action-bar"><a href="tel:+32474693800" aria-label="Appeler LC Création"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg><span>Appeler</span></a><a class="btn btn-primary" href="${isHome ? 'contact.html' : entry}">${isHome ? 'Parler de mon projet' : 'CONFIGURER MA PISCINE'} <span aria-hidden="true">↗</span></a></div>
 <dialog id="photo-dialog" class="photo-dialog" aria-label="Photographie agrandie"><button type="button" class="dialog-close" aria-label="Fermer la photographie">×</button><figure><img alt=""><figcaption></figcaption></figure></dialog>
 </body></html>`;
 }
